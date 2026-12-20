@@ -889,6 +889,7 @@ window.PIZARRA_EN = {
 "resultado final · posesión {0} · {1}": "final score · possession {0} · {1}",
 "{0}, jugadores a la vista": "{0}, players in view",
 "Dorsal o nombre del jugador": "Player number or name",
+"y": "and",
 "Faltan los datos de resultados para el pronóstico": "The results data for the forecast is missing",
 "Revisados {0} de {1}. Marca cada momento como correcto o descártalo: así se sabe qué avisos sirven.": "Reviewed {0} of {1}. Mark each moment as correct or dismiss it: that is how we learn which alerts help.",
 "Hace falta al menos 1 minuto de velocidad bien medida": "Needs at least 1 minute of well-measured speed",

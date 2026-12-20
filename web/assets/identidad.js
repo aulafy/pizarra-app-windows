@@ -139,6 +139,19 @@ async function exportPlayerReview(label, clips) {
 }
 
 function setupIdentityReview() {
+  const hints = (state.data.shirt_candidates || []).slice().sort((a,b)=>a.frame-b.frame);
+  if (hints.length) {
+    $("shirtReview").hidden = false;
+    const picker = $("shirtSuggestions");
+    for (const h of hints) picker.add(new Option(
+      mmss(h.frame/state.fps)+" · "+h.team+" #"+h.number+"? · "+h.votes+" frames"));
+    $("shirtJump").onclick = () => {
+      const h = hints[picker.selectedIndex];
+      video.pause();
+      video.currentTime = h.frame/state.fps;
+      select(h.track >= 0 ? h.track : null);
+    };
+  }
   const panel=$("idReview"), picker=$("idFile"), list=$("idCases"), status=$("idStatus");
   const key="pizarra.identity."+state.id;
   const format="pizarra-identity-v1";

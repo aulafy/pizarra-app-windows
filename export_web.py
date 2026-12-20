@@ -321,6 +321,20 @@ def main(clip: str, video: str | None = None) -> None:
                 shots=shots.get("shots", []), shot_summary=shots.get("summary", {}), roles=roles, team_style=team_style,
                 passing=passing, official=official,
                 calibration=meta.get("calibration"))
+    candidates = src / "shirt_candidates.json"
+    if candidates.exists():
+        data["shirt_candidates"] = []
+        for row in json.loads(candidates.read_text()).values():
+            if row.get("num") is None:
+                continue
+            frames = [f for f, n in zip(row["fr"], row["reads"]) if n == row["num"]]
+            f = frames[len(frames)//2]
+            ti = row["track"]
+            if 0 <= f < len(boxes) and any(b[0] == ti for b in boxes[f]):
+                if ti >= 0 and int(out_tracks[ti]["track_id"]) != row["tid"]:
+                    continue
+                data["shirt_candidates"].append(dict(frame=f, track=ti, number=row["num"],
+                                                      votes=row["agree"], team=row["team"]))
     web = ROOT / "web" / "data"
     web.mkdir(parents=True, exist_ok=True)
     (web / f"{clip}.json").write_text(json.dumps(data, separators=(",", ":")))

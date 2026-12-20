@@ -16,3 +16,4 @@ onnxruntime
 av
 beautifulsoup4
 psutil
+rapidocr-onnxruntime==1.4.4

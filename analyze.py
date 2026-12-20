@@ -13,6 +13,7 @@ Salida en output/<nombre>/:
   annotated.mp4   (con --render)
 """
 import argparse
+import os
 import json
 import shutil
 import sys
@@ -43,7 +44,7 @@ def step(text: str) -> None:
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("video", type=Path)
-    p.add_argument("--device", default="cpu")
+    p.add_argument("--device", default=os.environ.get("PIZARRA_DEVICE", "auto"))
     p.add_argument("--max-frames", type=int)
     p.add_argument("--render", action="store_true")
     p.add_argument("--reuse", action="store_true", help="reutilizar detections.csv si existe")
@@ -54,6 +55,10 @@ if __name__ == "__main__":
     p.add_argument("--frame-stride", type=int, default=2)
     p.add_argument("--out-name", help="carpeta de salida (por defecto, el nombre del vídeo)")
     a = p.parse_args()
+    import torch
+    from analytics.device import resolve
+    a.device, half = resolve(a.device, torch)
+    print(f"Device: {a.device}, FP16: {half}", flush=True)
 
     out = Path("output") / (a.out_name or a.video.stem)
     out.mkdir(parents=True, exist_ok=True)
@@ -100,7 +105,7 @@ if __name__ == "__main__":
                 shutil.copy(out / "homographies.csv", out / "homographies_prev.csv")
         if not _prev_ok:
             (out / "homographies_prev.csv").unlink(missing_ok=True)
-        dets, ball, homs, meta = extract(a.video, Settings(device=a.device, max_frames=a.max_frames,
+        dets, ball, homs, meta = extract(a.video, Settings(device=a.device, half=half, max_frames=a.max_frames,
                                                                 backend=a.backend, pitch_every=a.pitch_every,
                                                                 frame_stride=a.frame_stride, pitch=pitch))
         dets.to_csv(out / "detections.csv", index=False)

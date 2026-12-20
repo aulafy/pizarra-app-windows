@@ -75,12 +75,8 @@ try:
     PUBLIC_EDITION = json.loads((ROOT / "edition.json").read_text()).get("edition") == "public"
 except (OSError, ValueError):
     PUBLIC_EDITION = False
-# lector de dorsales (Qwen3-VL en MLX): su entorno aparte en desarrollo; dentro de la app, el mismo Python
-NUMBERS_PY = ROOT / ".venv-vlm" / "bin" / "python"
-if not NUMBERS_PY.exists():
-    import importlib.util as _ilu
-    if _ilu.find_spec("mlx_vlm") is not None:
-        NUMBERS_PY = Path(sys.executable)
+from analytics.shirt_ocr import weights
+NUMBERS_PY = Path(sys.executable)
 NUMBERS_BUDGET_MIN = 45                                      # tope de tiempo de una lectura de dorsales
 
 
@@ -268,9 +264,7 @@ def models_status() -> dict:
         dict(id="equipos", required=True, ok=have(M / "siglip-base-patch16-224", hub / "models--google--siglip-base-patch16-224"),
              note="Downloaded during setup. Internet required."),
         dict(id="movimiento", required=False, ok=have(M / "movimiento" / "rtmpose-m_simcc-body7_pt-body7-halpe26_700e-256x192-4d3e73dd_20230605.onnx")),
-        dict(id="dorsales", required=False, ok=have(M / "Qwen3-VL-4B-Instruct-4bit", M / "Qwen2.5-VL-7B-Instruct-4bit",
-                                                   hub / "models--mlx-community--Qwen3-VL-4B-Instruct-4bit",
-                                                   hub / "models--mlx-community--Qwen2.5-VL-7B-Instruct-4bit")),
+        dict(id="dorsales", required=False, ok=bool(weights() and weights().is_file())),
     ]
     return dict(ok=all(i["ok"] for i in items if i["required"]), items=items)
 
@@ -318,10 +312,10 @@ def run_numbers(mid: str) -> str:
     log.close()
     if p.wait() != 0:
         raise RuntimeError(f"Shirt number recognition failed. See output/{mid}.numbers.log")
-    done = re.findall(r"hecho: ([^\n]+)", buf)
+    done = re.findall(r"Done: ([^\n]+)", buf)
     meta_p = ROOT / "output" / mid / "meta.json"
     vpath = (json.loads(meta_p.read_text()).get("video_path") if meta_p.exists() else None) or str(video)
-    subprocess.run([PY, "export_web.py", mid, "--video", vpath], cwd=ROOT, capture_output=True, text=True)
+    subprocess.run([PY, "export_web.py", mid, "--video", vpath], cwd=ROOT, capture_output=True, text=True, check=True)
     return done[-1].strip() if done else ""
 
 
@@ -880,8 +874,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._err(404, "Match not found")
             if m.get("status") != "ready":
                 return self._err(409, "The match is still being processed")
-            if not NUMBERS_PY.exists():
-                return self._err(501, "Vision model unavailable on Windows. See SETUP.md")
+            if not (weights() and weights().is_file()):
+                return self._err(501, "Shirt reader missing. Run windows/install.ps1 again.")
             m = update(mid, status="processing", stage="numbers", step="Leyendo dorsales", progress=0.0,
                        numbers_error=None)
             jobs.put(("numbers", mid))
@@ -925,7 +919,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self._err(400, "Incomplete upload")
 
         def team(k, default_color):
-            return {"name": q.get(f"team{k}", "").strip() or ("Equipación clara" if k == "A" else "Equipación oscura"),
+            return {"name": q.get(f"team{k}", "").strip() or ("Light kit" if k == "A" else "Dark kit"),
                     "color": q.get(f"color{k}", default_color)}
         m = dict(id=mid, demo=False, title=q.get("title", "").strip() or Path(name).stem,
                  competition=q.get("competition", "").strip(), matchday=int(q["matchday"]) if q.get("matchday", "").isdigit() else None,
@@ -1031,7 +1025,7 @@ def resume_pending() -> None:
                 update(m["id"], status="ready", stage=None, progress=1.0, calib_error="Calibración interrumpida; vuelve a aplicarla")
             elif m.get("stage") == "numbers":                # lo leído ya está guardado (caché): se puede seguir
                 update(m["id"], status="ready", stage=None, step=None, progress=1.0,
-                       numbers_error="Lectura de dorsales interrumpida; vuelve a lanzarla para seguir")
+                       numbers_error="Shirt reading interrupted. Run it again to resume.")
             elif any(UPLOADS.glob(f"{m['id']}.orig*")):
                 update(m["id"], status="queued", progress=0.0, stage=None)
                 jobs.put(("analyze", m["id"]))

@@ -1,3 +1,7 @@
+<p align="center"><img src="assets/pizarra.svg" width="560" alt="Pizarra · Football match analysis"></p>
+
+> **Pizarra is under continuous development.** Estimates may change between versions. [Coach’s quick guide](QUICKSTART.md)
+
 # Pizarra for Windows
 
 > [!IMPORTANT]
@@ -9,7 +13,7 @@
 >
 > Pizarra is provided “as is”, without warranty. See [LEGAL.md](LEGAL.md).
 
-**Windows preview 0.9.5-win.2** · [Download for Windows x64](https://github.com/aulafy/pizarra-app-windows/releases) · [What's new](CHANGELOG.md) · [Versioning](RELEASING.md) · [Pizarra for Mac](https://github.com/aulafy/pizarra-app-mac)
+**Windows preview 0.10.0-win.1** · [Download for Windows x64](https://github.com/aulafy/pizarra-app-windows/releases) · [What's new](CHANGELOG.md) · [Versioning](RELEASING.md) · [Pizarra for Mac](https://github.com/aulafy/pizarra-app-mac)
 
 **Pizarra** analyses football match videos on your PC: it places players on the pitch, tracks the ball, measures
 possession, team shape and physical output, and prepares a PDF report for the coach.
@@ -21,7 +25,7 @@ doesn't](#limitations).
 
 ### Requirements
 
-Windows 10 or 11 x64, Microsoft Edge or Chrome, and several GB of free space plus room for your videos. Internet is required for initial setup and [model downloads](MODELOS.md). Analysis runs locally on the CPU.
+Windows 10 or 11 x64, Microsoft Edge or Chrome, and several GB of free space plus room for your videos. Internet is required for initial setup and [model downloads](MODELOS.md). Analysis runs locally. Setup checks for NVIDIA drivers and otherwise installs the CPU build.
 
 ### Installation (3 steps, no technical knowledge needed)
 
@@ -54,13 +58,13 @@ each analysis tells you its own):
   doesn't count; the app warns you and you can improve it by marking a few points in "Calibrate".
 - **The same player can be split into several segments** (8 to 18 with amateur cameras) when hidden or out of shot.
   With **"1-minute corrections"** (Players tab) you confirm who's who and the app joins those segments.
-- **Shirt numbers** can be entered in Review identities. The Mac automatic reader requires MLX and is unavailable in this preview.
+- **Shirt numbers** can be entered in Review identities. The offline OCR reader suggests numbers under Review identities. Check each suggestion against the video before adding it.
 - **The ball** is often lost (small, hidden or in the air): it's located in 35–45 % of frames and the rest is
   interpolated.
 - **Cameras that work worse:** very low, handheld, heavily zoomed, or grass where the lines can't be seen.
 - **TV broadcasts:** they work, but camera cuts and replays interrupt the data.
 
-- Windows uses CPU inference. Apple-specific Core ML and MLX features are unavailable.
+- CUDA acceleration is experimental. Set `PIZARRA_DEVICE=cpu` before launch to force CPU use. Apple-specific Core ML and MLX features are unavailable.
 
 ### How to help
 

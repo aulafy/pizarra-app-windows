@@ -20,3 +20,13 @@ Increment the preview number for each build of a given version. After publishing
 4. Check [Releases](https://github.com/aulafy/pizarra-app-windows/releases). The workflow publishes the tested ZIP and SHA256SUMS.txt. Preview tags are marked as pre-releases. If main moves during the build, rerun from the new tip.
 
 To verify a download in PowerShell, compare the output of `Get-FileHash .\Pizarra-Windows-x64.zip -Algorithm SHA256` with SHA256SUMS.txt. To roll back, keep your data backed up and extract the previous release into a separate folder.
+
+## Full-match acceptance on Windows 11
+
+Run Pizarra, finish downloading the models and leave the app open. From the extracted folder use PowerShell with a private recording, at least 90 minutes long, and enough free space for the original, a working copy and results.
+
+```powershell
+.\.venv\Scripts\python.exe windows\full_match.py "D:\Football\match.mp4"
+```
+
+This creates a new local match. It waits up to 48 hours for processing and the shirt reader, checks timeline length, tracks and PDF generation, and writes `output/<match-id>/acceptance.json`. It does not publish footage. Separately inspect the start, middle and end, crossings, camera pans and several shirt suggestions against the video before assessing accuracy. Record the actual GPU and driver alongside timing results. For a CPU comparison, restart from a console with `$env:PIZARRA_DEVICE='cpu'` and use the same video.

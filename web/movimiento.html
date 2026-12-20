@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pizarra · Análisis del movimiento (experimental)</title>
+  <title>Pizarra · Movement analysis (experimental)</title>
   <link rel="icon" href="assets/logo.svg">
   <link rel="stylesheet" href="assets/brand.css">
   <style>
@@ -22,44 +22,41 @@
     ul.informes li:last-child { border-bottom: 0; }
     .consejos { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 8px 0 0; padding-left: 18px; }
   </style>
-</head>
+<script src="assets/i18n-en.js"></script><script src="assets/i18n-en-extra.js"></script><script src="assets/i18n.js"></script></head>
 <body>
   <header class="topbar"></header>
   <main class="mov">
-    <h1>Análisis del movimiento <span class="muted small">· experimental</span></h1>
+    <h1>Movement analysis <span class="muted small">· experimental</span></h1>
     <div class="muted small" id="partido"></div>
 
     <div class="aviso" role="note">
-      <b>Función experimental, en fase inicial de desarrollo.</b> Estima ángulos de rodilla, cadera y tobillo, apoyos,
-      cadencia y algunos gestos (golpeo, aterrizaje) a partir de la pose 2D del jugador en el vídeo. Las cifras son
-      aproximadas y pueden tener errores importantes.
-      <b>No es un producto sanitario:</b> no sirve para diagnosticar, prevenir ni tratar lesiones ni para tomar decisiones
-      médicas. Todo se calcula en este ordenador; si el vídeo es de menores, no compartas los informes sin permiso.
+      <b>Early experimental feature.</b> Pizarra estimates joint angles, foot contacts, cadence and actions such as kicks and landings from 2D video. Estimates may contain substantial errors.
+      <b>This is not a medical device.</b> Do not use it to diagnose, prevent or treat injuries or make medical decisions. Processing stays on this PC. Obtain permission before sharing reports involving minors.
     </div>
 
     <section class="panel" id="faltanModelos" hidden>
-      <p style="margin-top:0">Hacen falta los modelos de pose (unos 146 MB, licencia Apache-2.0, de OpenMMLab).</p>
+      <p style="margin-top:0">Requires OpenMMLab pose models (about 146 MB, Apache-2.0).</p>
       <button class="btn primary" id="descargar">Descargar modelos</button>
       <div class="estado" id="estadoModelos"></div>
     </section>
 
     <section class="panel">
       <div class="row">
-        <label>Inicio (s)<input type="number" id="inicio" min="0" step="0.1"></label>
-        <label>Final (s)<input type="number" id="fin" min="0" step="0.1"></label>
-        <button class="btn primary" id="analizar">Analizar tramo</button>
+        <label>Start (s)<input type="number" id="inicio" min="0" step="0.1"></label>
+        <label>End (s)<input type="number" id="fin" min="0" step="0.1"></label>
+        <button class="btn primary" id="analizar">Analyse clip</button>
       </div>
       <div class="small muted" id="jugador" style="margin-top:8px"></div>
       <ul class="consejos">
-        <li>Tramos cortos (hasta 20 s; mejor 3–10 s) en los que el jugador se vea grande, al menos un tercio del alto de la imagen.</li>
-        <li>Para elegir jugador, selecciónalo en el vídeo del partido antes de pulsar «Movimiento». Si no, se sigue a la persona más grande.</li>
-        <li>De perfil se miden las flexiones; de frente, el ángulo frontal de rodilla. Con la cámara lejos de la grada, casi nada es fiable.</li>
+        <li>Choose a short clip (ideally 3–10 seconds, up to 20). The player should fill at least a third of the frame height.</li>
+        <li>Select a player in the match before opening Movement. Otherwise Pizarra follows the largest person in the first frame.</li>
+        <li>Use a side view for flexion and a front view for knee alignment. Distant shots are unreliable.</li>
       </ul>
       <div class="estado" id="estado" aria-live="polite"></div>
     </section>
 
     <section class="panel">
-      <h2 style="margin:0 0 8px;font-size:16px">Informes de este partido</h2>
+      <h2 style="margin:0 0 8px;font-size:16px">Reports for this match</h2>
       <ul class="informes" id="informes"><li class="muted">Ninguno todavía.</li></ul>
     </section>
   </main>

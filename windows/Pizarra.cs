@@ -4,8 +4,8 @@ using System.Diagnostics;
 class Pizarra {
     static int Main() {
         string folder = AppDomain.CurrentDomain.BaseDirectory;
-        Console.Title = "Pizarra para Windows";
-        Console.WriteLine("Preparando Pizarra. La primera instalacion puede tardar varios minutos.");
+        Console.Title = "Pizarra for Windows";
+        Console.WriteLine("Starting Pizarra. First-time setup may take several minutes.");
         var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("ComSpec"), "/d /c Pizarra.cmd");
         start.WorkingDirectory = folder;
         start.UseShellExecute = false;

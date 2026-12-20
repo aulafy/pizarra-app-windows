@@ -14,7 +14,7 @@ try:
         return urllib.request.urlopen('http://127.0.0.1:8795/'+path, timeout=5).read()
     for _ in range(60):
         if p.poll() is not None:
-            raise RuntimeError('Servidor detenido')
+            raise RuntimeError('Server stopped')
         try:
             assert isinstance(json.loads(get('api/matches')),list)
             break

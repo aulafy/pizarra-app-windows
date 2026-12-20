@@ -24,7 +24,7 @@ jobs:
           git archive HEAD -o source.zip
           Expand-Archive source.zip -DestinationPath package
           Copy-Item (Get-Command uv.exe).Source package/windows/uv.exe
-          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:exe /out:package/Pizarra.exe windows/Pizarra.cs
+          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:exe /out:package\Pizarra.exe .\windows\Pizarra.cs
           if ($LASTEXITCODE -ne 0) { throw "Pizarra.exe" }
       - uses: actions/upload-artifact@v4
         with:

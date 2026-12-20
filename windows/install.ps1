@@ -13,5 +13,5 @@ RunUv pip install --python $py torch torchvision --index-url https://download.py
 RunUv pip install --python $py -r windows/requirements.txt
 RunUv pip install --python $py --no-deps https://github.com/roboflow/sports/archive/42c80c06b6b65a7f89455b89fe31cdf4c38ba227.zip
 & $py analyze.py --help
-if ($LASTEXITCODE -ne 0) { throw 'No se pudo cargar el analizador' }
+if ($LASTEXITCODE -ne 0) { throw 'Could not load the analyser' }
 Set-Content .venv\windows-ready '1'

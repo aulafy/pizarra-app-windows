@@ -74,7 +74,7 @@ Object.assign(window.PIZARRA_EN = window.PIZARRA_EN || {}, {
   "Descargar modelos": "Download models",
   "Para leer dorsales hace falta descargar el lector (2,9 GB, una sola vez). ¿Descargarlo ahora?": "Reading shirt numbers needs the reader to be downloaded (2.9 GB, only once). Download it now?",
   "Descargando el lector de dorsales; cuando termine, vuelve a pulsar «Leer dorsales»": "Downloading the shirt-number reader; when it finishes, press “Read shirt numbers” again",
-  "{0} % ({1} de {2} GB). Puedes seguir usando el Mac.": "{0}% ({1} of {2} GB). You can keep using your Mac.",
+  "{0} % ({1} de {2} GB). Puedes seguir usando el Mac.": "{0}% ({1} of {2} GB). You can keep using your PC.",
   "Enviar informe anónimo": "Send anonymous report",
   "Envía solo números sobre cómo ha ido el análisis (tipo de vídeo, calidad, tiempos), sin vídeo ni nombres, para que Pizarra mejore con cámaras como la tuya": "Sends only numbers about how the analysis went (video type, quality, times), no video or names, so Pizarra improves with cameras like yours",
   "Informe anónimo enviado. ¡Gracias!": "Anonymous report sent. Thank you!",
@@ -167,7 +167,7 @@ Object.assign(window.PIZARRA_EN = window.PIZARRA_EN || {}, {
   "¡Hecho! Gracias: la tabla de jugadores ya junta los tramos confirmados.": "Done! Thanks: the players table now joins the confirmed segments.",
   "Los modelos no están disponibles ahora mismo en la página de descarga. Vuelve a intentarlo más tarde; si sigue igual, mira «MODELOS.md» en la página de Pizarra.": "The models aren't available on the download page right now. Try again later; if it keeps happening, see \"MODELOS.md\" on Pizarra's page.",
   "No hay conexión a internet (o se ha cortado). Comprueba el wifi y vuelve a pulsar «Descargar modelos».": "No internet connection (or it dropped). Check the wifi and click \"Download models\" again.",
-  "No queda espacio en el disco del Mac. Libera espacio (hacen falta unos 3 GB) y vuelve a pulsar.": "Your Mac's disk is full. Free some space (about 3 GB is needed) and click again.",
+  "No queda espacio en el disco del Mac. Libera espacio (hacen falta unos 3 GB) y vuelve a pulsar.": "Your PC's disk is full. Free some space (about 3 GB is needed) and click again.",
   "Entendido": "Got it",
   "Guía: para qué sirve cada parte de esta página": "Guide: what each part of this page does",
 });
@@ -292,3 +292,5 @@ Object.assign(window.PIZARRA_EN,{
   "Árbitro": "Referee",
   "dorsal leído": "shirt number read",
 });
+
+Object.assign(window.PIZARRA_EN, {"Partido":"Match","Movimiento · experimental":"Movement · experimental","Movimiento (experimental)":"Movement (experimental)","pase":"pass","atajos":"shortcuts"});

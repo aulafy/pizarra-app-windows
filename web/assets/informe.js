@@ -473,7 +473,7 @@ function renderAll() {
   const A = T("A"), B = T("B");
   renderTopbar("report", [{ text: "Partidos", href: "index.html" }, { text: `${A.name} – ${B.name}` }]);
   $("navExtra").innerHTML = `<a href="partido.html?id=${encodeURIComponent(R.id)}">Análisis</a><a href="calibrar.html?id=${encodeURIComponent(R.id)}">Calibrar</a><a class="active" href="informe.html?id=${encodeURIComponent(R.id)}">Informe</a>`;
-  document.title = `Informe · ${A.name} – ${B.name}`;
+  document.title = `Report · ${A.name} – ${B.name}`;
   R.team = ["A", "B"].includes(qs("team")) ? qs("team") : R.match.our || "A";
   $("teamSeg").innerHTML = ["A", "B"].map((k) => `<button class="seg-btn" data-team="${k}"><i style="background:${T(k).color}"></i>${esc(T(k).name)}${R.match.our === k ? " (tu equipo)" : ""}</button>`).join("");
   $("teamSeg").onclick = (e) => { const b = e.target.closest("[data-team]"); if (b) { R.team = b.dataset.team; renderTeamPart(); } };

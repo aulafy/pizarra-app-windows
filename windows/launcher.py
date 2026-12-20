@@ -21,7 +21,7 @@ def main():
         threading.Thread(target=serve.worker, daemon=True).start()
         serve.resume_pending()
         url = "http://127.0.0.1:8795/"
-        print("Pizarra", url, " | Ctrl+C para cerrar el servidor", flush=True)
+        print("Pizarra", url, " | Ctrl+C to stop the server", flush=True)
         if "--no-browser" not in sys.argv:
             edge = next((p for p in serve.CHROMES if Path(p).name=="msedge.exe" and Path(p).is_file()),None)
             if edge:

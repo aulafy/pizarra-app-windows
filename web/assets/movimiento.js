@@ -9,8 +9,8 @@ renderTopbar("match", [{ text: "Partido", href: `partido.html?id=${encodeURIComp
 el("inicio").value = t.toFixed(1);                      // el recuadro del jugador es el de este instante
 el("fin").value = (t + 6).toFixed(1);
 el("jugador").textContent = box.length === 4
-  ? "Jugador: el seleccionado en el partido (su recuadro en el instante elegido)."
-  : "Jugador: la persona más grande al principio del tramo (selecciona uno en el partido para elegirlo).";
+  ? "Using the player selected in the match."
+  : "Using the largest person at the start of the clip.";
 
 function estado(txt, error = false) {
   el("estado").textContent = txt;
@@ -24,7 +24,7 @@ async function modelos() {
   el("faltanModelos").hidden = !!ok;
   el("analizar").disabled = !ok;
   if (dl?.running && dl.group === "movimiento") {
-    el("estadoModelos").textContent = `Descargando… ${Math.round(100 * (dl.done || 0) / Math.max(1, dl.total || 1))} %`;
+    el("estadoModelos").textContent = `Downloading… ${Math.round(100 * (dl.done || 0) / Math.max(1, dl.total || 1))} %`;
     setTimeout(modelos, 1500);
   } else if (dl?.error && dl.group === "movimiento") {
     el("estadoModelos").textContent = dl.error;
@@ -46,25 +46,25 @@ async function refrescar() {
   ul.innerHTML = r.reports.length ? r.reports.slice().reverse().map((x) => {
     const tr = x.tramo || {};
     const tramo = tr.inicio_s != null ? `${Number(tr.inicio_s).toFixed(1)}–${Number(tr.fin_s).toFixed(1)} s` : x.name;
-    return `<li><a class="btn" href="${esc(x.url)}">Abrir informe</a><span class="mono">${esc(tramo)}</span>`
-      + (x.avisos ? `<span class="small muted">${x.avisos} aviso${x.avisos > 1 ? "s" : ""} de calidad</span>` : "") + "</li>";
+    return `<li><a class="btn" href="${esc(x.url)}">Open report</a><span class="mono">${esc(tramo)}</span>`
+      + (x.avisos ? `<span class="small muted">${x.avisos} quality warning${x.avisos > 1 ? "s" : ""}</span>` : "") + "</li>";
   }).join("") : '<li class="muted">Ninguno todavía.</li>';
   const job = r.job || {};
   if (job.running && job.id === mid) {
-    estado("Analizando el tramo… (unos segundos por cada segundo de vídeo)");
+    estado("Analysing clip… (several seconds per second of video)");
     seguir = true;
   } else if (seguir) {
     seguir = false;
     el("analizar").disabled = false;
-    if (job.error) estado(`No se pudo analizar: ${job.error}`, true);
-    else estado("Listo. El informe nuevo está arriba en la lista.");
+    if (job.error) estado(`Analysis failed: ${job.error}`, true);
+    else estado("Done. The new report is first in the list.");
   }
   if (seguir) setTimeout(refrescar, 1500);
 }
 
 el("analizar").addEventListener("click", async () => {
   const start = parseFloat(el("inicio").value), end = parseFloat(el("fin").value);
-  if (!(end > start) || end - start > 20) return estado("Elige un tramo de hasta 20 s (el final después del inicio).", true);
+  if (!(end > start) || end - start > 20) return estado("Choose up to 20 seconds, with the end after the start.", true);
   el("analizar").disabled = true;
   try {
     await api("/api/movimiento", {
@@ -72,7 +72,7 @@ el("analizar").addEventListener("click", async () => {
       body: JSON.stringify({ id: mid, start, end, box: box.length === 4 && Math.abs(start - t) < 0.3 ? box : null }),
     });
     seguir = true;
-    estado("Analizando el tramo…");
+    estado("Analysing clip…");
     setTimeout(refrescar, 800);
   } catch (e) {
     el("analizar").disabled = false;
@@ -81,7 +81,7 @@ el("analizar").addEventListener("click", async () => {
 });
 
 (async () => {
-  if (!mid) { estado("Abre esta página desde un partido (botón «Movimiento»).", true); el("analizar").disabled = true; return; }
+  if (!mid) { estado("Open Movement from a match.", true); el("analizar").disabled = true; return; }
   const m = await api("/api/matches").then((ms) => ms.find((x) => x.id === mid)).catch(() => null);
   el("partido").textContent = m ? (m.title || m.name || mid) : mid;
   await modelos();

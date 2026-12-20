@@ -7,9 +7,7 @@
  * vídeo» usan la misma entrada «El {0} % del vídeo». Lo que no está en el diccionario se queda en español.
  */
 (function () {
-  const KEY = "pizarra.lang";
-  let lang = "es";
-  try { lang = localStorage.getItem(KEY) || ((navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en"); } catch { /* sin almacenamiento */ }
+  const lang = "en";
   window.PIZARRA_LANG = lang;
   document.documentElement.lang = lang;
 
@@ -109,17 +107,4 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   }
 
-  // selector de idioma: botón «ES · EN» en la cabecera (en cualquier elemento con data-lang-switch, o en la barra)
-  function addSwitch() {
-    const host = document.querySelector("[data-lang-switch]") || document.querySelector(".topbar, header");
-    if (!host || document.getElementById("langSwitch")) return;
-    const b = document.createElement("button");
-    b.id = "langSwitch"; b.type = "button"; b.className = "btn ghost sm lang-switch"; b.setAttribute("data-no-i18n", "");
-    b.title = lang === "es" ? "Change language to English" : "Cambiar el idioma a español";
-    b.innerHTML = lang === "es" ? "<b>ES</b> · EN" : "ES · <b>EN</b>";
-    b.onclick = () => { try { localStorage.setItem(KEY, lang === "es" ? "en" : "es"); } catch { /* */ } location.reload(); };
-    host.appendChild(b);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addSwitch); else addSwitch();
-  setInterval(addSwitch, 1500);                             // por si un script rehace la cabecera
 })();

@@ -295,3 +295,11 @@ Object.assign(window.PIZARRA_EN,{
 
 Object.assign(window.PIZARRA_EN, {"Partido":"Match","Movimiento · experimental":"Movement · experimental","Movimiento (experimental)":"Movement (experimental)","pase":"pass","atajos":"shortcuts"});
 Object.assign(window.PIZARRA_EN, {"Dorsal":"Shirt number","Pendiente":"Pending","Pendientes":"Pending"});
+Object.assign(window.PIZARRA_EN, {
+  "Movimiento": "Movement",
+  "Experimental: ángulos y apoyos del jugador seleccionado en un tramo corto. No es un producto sanitario": "Experimental joint angles and foot contacts for the selected player in a short clip. Not a medical device.",
+  "¿Qué debe repetir o corregir el jugador?": "What should the player repeat or improve?",
+  "Comparar con el GPS del jugador (archivo GPX o TCX de su reloj o chaleco)": "Compare with the player's GPS data (GPX or TCX file from a watch or vest)",
+  "Aún no aplicado": "Not yet applied",
+  "{0} ventanas, {1} con dorsal leído · {2} sin preguntar (track ya leído cerca) · {3} s": "{0} windows, {1} with shirt numbers · {2} skipped (track already identified nearby) · {3} s"
+});

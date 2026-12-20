@@ -77,9 +77,11 @@ def analysers():
 
 def main():
     package, clip, home = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-    home.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(package) as z:
-        z.extractall(home)
+    home.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(package) as z:      # the ZIP already contains the Pizarra folder
+        z.extractall(home.parent)
+    if not (home / "Pizarra.exe").is_file():
+        raise FileNotFoundError(f"The package does not contain {home.name}/Pizarra.exe")
     log = (home.parent / "console.txt").open("wb")
     env = dict(os.environ, PIZARRA_TEST="1")
     for k in ("PYTHONUTF8", "PYTHONPATH", "VIRTUAL_ENV"):

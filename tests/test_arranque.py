@@ -11,7 +11,7 @@ import serve  # noqa: E402
 
 
 def lanzar():
-    return subprocess.Popen(["/bin/sh", "-c", "sleep 60 & sleep 60"])
+    return subprocess.Popen([sys.executable, "-c", "import subprocess,sys,time; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); time.sleep(60)"])
 
 
 def test_para_el_analisis_que_quedo_suelto():

@@ -47,7 +47,7 @@ def _cola(f: Path, n: int = 25) -> str:
     try:
         with f.open("rb") as h:
             h.seek(max(0, f.stat().st_size - 20_000))
-            t = h.read().decode("utf-8", "replace")
+            t = h.read().decode("utf-8", "replace").replace("\r\n", "\n")      # Windows line endings
     except OSError:
         return ""
     # las barras de progreso se reescriben con \r: solo interesa cómo quedó cada una

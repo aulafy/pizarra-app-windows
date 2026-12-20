@@ -38,7 +38,7 @@ Keep the folder, including `web/data`, which holds your local library. Back it u
 ### Getting started
 
 1. Click **Upload match** and choose a video. Read the recording tips first.
-2. Wait for the analysis. Processing time depends on your CPU, resolution and video length.
+2. Wait for the analysis. Processing time depends on your PC, resolution and video length: without an NVIDIA card a full match can take many hours. Pizarra shows the time left, keeps the PC awake and notifies you at the end.
 3. Click **Open analysis** to watch the match. Use **Calibrate** to improve pitch coverage and **Review identities** to check player segments.
 4. Choose **Report** to open the coach's report and download a PDF.
 

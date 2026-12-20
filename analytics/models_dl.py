@@ -130,13 +130,12 @@ def friendly_error(e: Exception) -> str:
     import urllib.error
     t = str(e)
     if isinstance(e, urllib.error.HTTPError) and e.code in (403, 404):
-        return ("Los modelos no están disponibles ahora mismo en la página de descarga. Vuelve a intentarlo más tarde; "
-                "si sigue igual, mira «MODELOS.md» en la página de Pizarra.")
+        return "Models are unavailable. Try again later or see MODELOS.md."
     if isinstance(e, (urllib.error.URLError, TimeoutError, ConnectionError)) or "timed out" in t:
-        return "No hay conexión a internet (o se ha cortado). Comprueba el wifi y vuelve a pulsar «Descargar modelos»."
+        return "Check your connection and click Download models again."
     if "No space" in t or "Errno 28" in t:
-        return "No queda espacio en el disco del Mac. Libera espacio (hacen falta unos 3 GB) y vuelve a pulsar."
+        return "Free up at least 3 GB and try again."
     if "dañada" in t:
-        return "Un archivo llegó dañado. Vuelve a pulsar «Descargar modelos» para bajarlo otra vez."
-    return "No se pudo descargar: " + t[:200]
+        return "A file failed verification. Click Download models to retry."
+    return "Download failed: " + t[:200]
 

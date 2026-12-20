@@ -1,7 +1,6 @@
 """Servidor local con una ventana Edge en modo aplicación."""
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import threading
@@ -22,7 +21,7 @@ def main():
         serve.resume_pending()
         url = "http://127.0.0.1:8795/"
         print("Pizarra", url, " | Ctrl+C to stop the server", flush=True)
-        if "--no-browser" not in sys.argv:
+        if "--no-browser" not in sys.argv and os.getenv("PIZARRA_TEST") != "1":
             edge = next((p for p in serve.CHROMES if Path(p).name=="msedge.exe" and Path(p).is_file()),None)
             if edge:
                 subprocess.Popen([edge, "--app="+url])

@@ -294,3 +294,4 @@ Object.assign(window.PIZARRA_EN,{
 });
 
 Object.assign(window.PIZARRA_EN, {"Partido":"Match","Movimiento · experimental":"Movement · experimental","Movimiento (experimental)":"Movement (experimental)","pase":"pass","atajos":"shortcuts"});
+Object.assign(window.PIZARRA_EN, {"Dorsal":"Shirt number","Pendiente":"Pending","Pendientes":"Pending"});

@@ -1,14 +1,75 @@
-# Pizarra para Windows · versión preliminar
+# Pizarra for Windows
 
-Análisis local de fútbol amateur basado en [Pizarra para Mac 0.9.5](https://github.com/aulafy/pizarra-app-mac/tree/d69352b3ec74ba513f26ce568789ee8a5b6c9280). Licencia AGPL-3.0. Las métricas son orientativas.
+> [!IMPORTANT]
+> **Read before installing Pizarra on your PC**
+>
+> **What it is.** Pizarra is part of a research project that uses open-source AI models to give coaches and players better information about amateur football matches. Its figures are estimates. See [Limitations](#limitations).
+>
+> **This Windows preview is unsigned.** Windows may warn you about an unknown publisher. Review the [source](../../) or [build your own copy](COMPILAR.md) before deciding whether to run it.
+>
+> Pizarra is provided “as is”, without warranty. See [LEGAL.md](LEGAL.md).
 
-## Arranque en Windows 10 y 11 x64
+**Windows preview 0.9.5** · [Download for Windows x64](../../releases/tag/v0.9.5-win.1) · [What's new](CHANGELOG.md) · [Pizarra for Mac](https://github.com/aulafy/pizarra-app-mac)
 
-1. Descarga el paquete Pizarra-Windows-x64 de la última ejecución correcta de [Windows](../../actions/workflows/windows.yml). Extrae todo en una carpeta con permisos de escritura.
-2. Abre Pizarra.exe (o Pizarra.cmd). La primera instalación requiere internet y varios GB libres para Python 3.12 y PyTorch CPU. Si usas el código fuente, instala antes uv y añádelo al PATH.
-3. En la biblioteca pulsa Descargar modelos. Después abre un vídeo local. Deja la consola abierta mientras trabajas. Ctrl+C detiene el servidor.
-4. Utiliza siempre la misma carpeta. Los vídeos y análisis se guardan en uploads, output y web/data. Haz una copia antes de actualizar.
+**Pizarra** analyses football match videos on your PC: it places players on the pitch, tracks the ball, measures
+possession, team shape and physical output, can read shirt numbers and prepares a PDF report for the coach.
+**Everything stays on your computer**: videos are never uploaded and the app sends nothing unless you click a button
+to do so.
 
-La interfaz abre Edge en modo aplicación o el navegador predeterminado. El servidor escucha en 127.0.0.1:8795. La descarga de detectores depende de los originales de Roboflow Sports en Google Drive. SigLIP y los modelos de movimiento proceden de las publicaciones de Mac. Las funciones exclusivas de Apple como MLX quedan fuera de esta edición. El paquete no tiene firma de editor.
+It's **free, open-source software, in development**. Before using it, read [what it does well and what it
+doesn't](#limitations).
 
-Los documentos históricos de Mac se conservan como referencia. Las instrucciones para Windows son las de esta página.
+### Requirements
+
+Windows 10 or 11 x64, Microsoft Edge or Chrome, and several GB of free space plus room for your videos. Internet is required for initial setup and [model downloads](MODELOS.md). Analysis runs locally on the CPU.
+
+### Installation (3 steps, no technical knowledge needed)
+
+1. Download **Pizarra-Windows-x64.zip** from [Releases](../../releases/tag/v0.9.5-win.1). Choose **Extract All** and pick a writable folder.
+2. Open **Pizarra.exe**. The first launch installs Python and the analysis tools. Leave the console open while you work.
+3. Click **Download models** in Matches. Once setup finishes you can analyse videos offline.
+
+Keep the folder, including `web/data`, which holds your local library. Back it up before updating. Press Ctrl+C in the console to stop Pizarra.
+
+### Getting started
+
+1. Click **Upload match** and choose a video. Read the recording tips first.
+2. Wait for the analysis. Processing time depends on your CPU, resolution and video length.
+3. Click **Open analysis** to watch the match. Use **Calibrate** to improve pitch coverage and **Review identities** to check player segments.
+4. Choose **Report** to open the coach's report and download a PDF.
+
+### How to record
+High, steady camera (tripod or 5–6 m mast) on the touchline, level with the halfway line; pitch lines visible;
+wide shot with little zoom; phone in landscape, 1080p.
+
+### Limitations
+Today Pizarra is useful for **watching the match with players marked, possession, team shape and moments to
+review**. Per-player figures aren't reliable yet with a single amateur camera. What you should know (the
+percentages are indicative: measured in our tests with 8 matches from different cameras; your video may differ, and
+each analysis tells you its own):
+- **Every figure says how far to trust it:** those marked **"beta"** are being tested, with no measured error. Today
+  that's every per-player figure (distance, speed, sprints, passes) and team figures when the pitch is recognised in
+  less than half of the video.
+- **There's only data where the pitch lines are visible.** Depending on the camera, 25 %–80 % of the video. The rest
+  doesn't count; the app warns you and you can improve it by marking a few points in "Calibrate".
+- **The same player can be split into several segments** (8 to 18 with amateur cameras) when hidden or out of shot.
+  With **"1-minute corrections"** (Players tab) you confirm who's who and the app joins those segments.
+- **Shirt numbers** are read only when clearly visible; uncertain ones show as "#6?".
+- **The ball** is often lost (small, hidden or in the air): it's located in 35–45 % of frames and the rest is
+  interpolated.
+- **Cameras that work worse:** very low, handheld, heavily zoomed, or grass where the lines can't be seen.
+- **TV broadcasts:** they work, but camera cuts and replays interrupt the data.
+
+- Windows uses CPU inference. Apple-specific Core ML and MLX features are unavailable.
+
+### How to help
+
+Read [How to contribute](CONTRIBUTING.md). Please leave player names and private footage out of public issues.
+
+### Legal notice and licence
+
+[AGPL-3.0](LICENSE) · [Legal notice](LEGAL.md) · [Privacy](PRIVACY.md) · [Model sources](MODELOS.md)
+
+### Author and contact
+
+**aulafy.net** · learntouseai@gmail.com (feedback subject “Pizarra feedback”)

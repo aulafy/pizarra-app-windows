@@ -1,3 +1,4 @@
+import os
 import json
 import subprocess
 import sys
@@ -8,7 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path.cwd()))
 from analytics.media import ensure_on_path, probe
 ensure_on_path()
-p = subprocess.Popen([sys.executable, 'windows/launcher.py', '--no-browser'])
+exe = os.getenv('PIZARRA_TEST') == '1'
+p = subprocess.Popen(['./Pizarra.exe'] if exe else [sys.executable, 'windows/launcher.py', '--no-browser'])
 try:
     def get(path):
         return urllib.request.urlopen('http://127.0.0.1:8795/'+path, timeout=5).read()
@@ -29,5 +31,8 @@ try:
     assert probe(dest)['width']==640
     assert get('data/check.mp4')==dest.read_bytes()
 finally:
-    p.terminate()
+    if exe:
+        subprocess.run(['taskkill', '/PID', str(p.pid), '/T', '/F'], check=True)
+    else:
+        p.terminate()
     p.wait(timeout=15)

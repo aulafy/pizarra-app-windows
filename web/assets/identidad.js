@@ -148,7 +148,7 @@ function setupIdentityReview() {
     downloadText("pizarra_identidades_"+state.id+"_"+Date.now()+".json","application/json",JSON.stringify(report));
   };
   let rows=[], saved=true;
-  const labels=["Pendiente","Aceptada","Original"];
+  const labels=["Pending","Accepted","Original"];
   const refresh=()=>{
     $("idControls").hidden=!rows.length;
     const pending=rows.filter(r=>!r.decision).length;

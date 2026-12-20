@@ -5,10 +5,6 @@ import numpy as np
 
 sys.path.insert(0,str(Path.cwd()))
 from analytics import models_dl
-manifest=models_dl.manifest()
-manifest["groups"]["analisis"]["items"] = [i for i in manifest["groups"]["analisis"]["items"] if i["format"]=="pt"]
-assert len(manifest["groups"]["analisis"]["items"])==2
-models_dl.manifest=lambda:manifest
 models_dl.install("analisis")
 if models_dl.JOB.get("error"):
     raise RuntimeError(models_dl.JOB["error"])

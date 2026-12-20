@@ -1,89 +1,4 @@
-# Cómo contribuir · How to contribute
-
-*Español abajo · English below*
-
-## Español
-
-Hay cinco formas de ayudar. Cada una tiene sus reglas:
-
-| Forma | Qué aportas | Acuerdo | Qué conservas | Qué recibes |
-|---|---|---|---|---|
-| **Informes de calidad** | números anónimos de un análisis (sin vídeo) | ninguno | todo | mejoras para tu tipo de cámara |
-| **Correcciones y GPS** (desde la app) | respuestas de «Correcciones de 1 minuto» y el error medido con tu GPS (solo números) | ninguno | todo | cifras por jugador más fiables |
-| **Issues** (errores, ideas) | descripción del problema | ninguno | todo | — |
-| **Datos** (vídeos, fotogramas, marcas) | material para mejorar los modelos | [DATA_CONTRIBUTION.md](DATA_CONTRIBUTION.md) | la titularidad; puedes pedir que se borre | crédito en `CONTRIBUTORS.md` si quieres |
-| **Código y documentación** | cambios por pull request | [CLA.md](CLA.md) | la autoría y el copyright | crédito en el historial y en `CONTRIBUTORS.md` |
-
-### 1. Informes de calidad (lo que más ayuda)
-*Si no programas, usa el botón de la app (punto 1b): es lo mismo.*
-
-Analiza un partido tuyo y comparte el informe anónimo: tipo de cámara, resolución, tiempo, calidad de la
-calibración, jugadores situados, cuántas «correcciones de 1 minuto» hiciste… **sin vídeo, sin nombres, sin lugares ni la fecha del partido** (sí el número de versión de Pizarra).
-
-```bash
-.venv/bin/python tools/bench_report.py <id del partido>
-```
-
-Pégalo en una issue (en GitHub: pestaña «Issues» → «New issue») con la plantilla «Resultado de benchmark». Revisa
-antes que no identifique a nadie. El informe lleva también el modelo de Mac, el sistema y la versión de Pizarra.
-
-### 1b. Desde la app, sin escribir nada
-- **Menú del partido → «Enviar informe anónimo»:** los números del análisis, listos para enviar. Si la app no tiene
-  configurado a dónde enviarlo, lo guarda en **Descargas**: mándalo a **learntouseai@gmail.com** (asunto «Pizarra
-  feedback»).
-- **Biblioteca → «Experimental: probar modelos con mis puntos marcados»:** si marcaste puntos en «Calibrar», la app
-  compara los modelos con tus puntos en tu Mac y te ofrece enviar solo el resultado. Así elegimos qué modelo entra en
-  la siguiente versión con pruebas de muchos clubes, sin recibir ninguna imagen.
-
-### 1c. ¿Tu club usa GPS (chalecos, relojes)?
-Es la ayuda más valiosa: nos dice cuánto se equivoca Pizarra en distancia y velocidad. Exporta la sesión de un
-jugador en **GPX o TCX**. En la app: haz clic en el jugador → **Comparar con GPS** → elige el archivo y escribe la
-hora a la que empezó la grabación → **Enviar el resultado (anónimo)**. Desde el código fuente también se puede:
-
-```bash
-.venv/bin/python tools/gps_compare.py <id del partido> <etiqueta o nombre del jugador> sesion.gpx --inicio 17:02:30 --out gps.json
-```
-
-Compara los mismos segundos y guarda solo el error (sin posiciones, nombres ni fechas). Envía `gps.json` como un
-informe anónimo.
-- Resultados de todos los clubes: un panel público de calidad que se genera con `tools/reports_dashboard.py` (aún no
-  publicado; se enlazará aquí).
-
-### 2. Issues
-- **Error**: tipo de cámara y de campo, qué pasó y el mensaje que aparece.
-- **Idea**: el problema del entrenador antes que la solución.
-- No adjuntes vídeos ni capturas en las que se reconozca a jugadores.
-
-### 3. Datos para entrenar
-Los vídeos amateur son lo que más falta para mejorar Pizarra. Solo se aceptan si tienes derecho a cederlos y el
-**permiso de quienes aparecen**. Las condiciones están en
-[DATA_CONTRIBUTION.md](DATA_CONTRIBUTION.md): no publicamos tus vídeos, puedes pedir que se borren y solo se usan para
-mejorar el análisis. Desde la app: menú del partido → **«Compartir para mejorar Pizarra…»** prepara un paquete (sin vídeo, con la cabeza de las personas detectadas difuminada; revísalo antes) que envías a **learntouseai@gmail.com**; **no los subas a las issues**.
-
-### 4. Código
-1. Abre o elige una issue y cuenta qué vas a hacer.
-2. Fork y rama; cambios pequeños con un propósito claro.
-3. Pruebas: `for t in tests/test_*.py; do .venv/bin/python $t; done`
-4. Si afecta a resultados (calibración, detección, métricas), adjunta informes de calidad de antes y después.
-5. Pull request con la plantilla, y la frase del CLA:
-   > He leído el CLA y lo acepto para esta y mis futuras contribuciones a Pizarra.
-
-**Por qué un CLA:** sigues siendo autor de tu código; el CLA nos permite distribuirlo también bajo otras licencias
-(por ejemplo, para financiar el proyecto con una versión comercial) sin tener que pedir permiso a cada colaborador.
-
-**Normas:** Python 3.12; sin dependencias nuevas si se puede, y nunca con licencias incompatibles con AGPL-3.0 (añade
-cualquier dependencia nueva a `docs/COMPONENTES.md`); textos de la interfaz en español con su traducción en
-`web/assets/i18n-en*.js`; mejor un hueco que un dato falso.
-
-### Feedback
-Escribe a **learntouseai@gmail.com** con el asunto **«Pizarra feedback»**.
-
-### Conducta y aspectos legales
-[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [LEGAL.md](LEGAL.md) · [PRIVACY.md](PRIVACY.md)
-
----
-
-## English
+# How to contribute
 
 There are five ways to help, each with its own rules:
 
@@ -101,13 +16,13 @@ There are five ways to help, each with its own rules:
 Analyse one of your matches and share the anonymous report: camera type, resolution, time, calibration quality,
 players placed, how many "1-minute corrections" you made… **no video, no names, no places and no match date** (it does include the Pizarra version number): `.venv/bin/python tools/bench_report.py <match id>`.
 Paste it into an issue (on GitHub: "Issues" tab → "New issue") using the "Benchmark result" template. Check first
-that it doesn't identify anyone. The report also includes your Mac model, system and Pizarra version.
+that it doesn't identify anyone. The report also includes your PC model, system and Pizarra version.
 
 ### 1b. From the app, without writing anything
 - **Match menu → "Send anonymous report":** the analysis numbers, ready to send. If the app has no destination
   configured, it saves it in **Downloads**: send it to **learntouseai@gmail.com** (subject "Pizarra feedback").
 - **Library → "Experimental: test models with my marked points":** if you marked points in "Calibrate", the app
-  compares the models against your points on your Mac and offers to send only the result. That's how we choose which
+  compares the models against your points on your PC and offers to send only the result. That's how we choose which
   model goes into the next version with evidence from many clubs, without receiving any image.
 
 ### 1c. Does your club use GPS (vests, watches)?

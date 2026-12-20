@@ -13,7 +13,7 @@
 >
 > Pizarra is provided “as is”, without warranty. See [LEGAL.md](LEGAL.md).
 
-**Windows preview 0.11.0-win.1** · [Download for Windows x64](https://github.com/aulafy/pizarra-app-windows/releases) · [What's new](CHANGELOG.md) · [Versioning](RELEASING.md) · [Pizarra for Mac](https://github.com/aulafy/pizarra-app-mac)
+**Windows preview 0.11.0-win.2** · [Download for Windows x64](https://github.com/aulafy/pizarra-app-windows/releases) · [What's new](CHANGELOG.md) · [Versioning](RELEASING.md) · [Pizarra for Mac](https://github.com/aulafy/pizarra-app-mac)
 
 **Pizarra** analyses football match videos on your PC: it places players on the pitch, tracks the ball, measures
 possession, team shape and physical output, and prepares a PDF report for the coach.

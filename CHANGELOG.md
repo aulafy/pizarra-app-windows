@@ -1,5 +1,17 @@
 # What's new
 
+## 0.11.0-win.2
+
+**Pizarra is under continuous development.** This unsigned preview explains every empty figure.
+
+- **No unexplained gaps:** when metres per minute, high intensity or sprints are missing in the report or the summary, Pizarra says why. Width and depth say what share of the time they come from, and the m/min dash in the player table explains the one-minute rule.
+- **Tactical moments:** see how many you have reviewed; your votes tell us which alerts help.
+- **Exports:** the pass review CSV opens in columns in Spanish Excel, like the other exports.
+- **Screen readers:** the team and player name fields now have names.
+- **Fixes:** model evaluation counts corners and other named points again; no console error when a match has no commentary.
+
+Download Pizarra-Windows-x64.zip and extract it to a new folder. Back up your library first. Open Pizarra.exe and download the models. Without an NVIDIA card, analyse short clips only: on a 4-core test PC, each second of video took more than 5 minutes. GPU speed and a complete 90-minute match on a Windows 11 PC have not been verified yet.
+
 ## 0.11.0-win.1
 
 **Pizarra is under continuous development.** This unsigned preview brings the Windows app up to date with the latest Pizarra.

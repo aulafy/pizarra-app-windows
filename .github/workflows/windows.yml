@@ -9,6 +9,10 @@ on:
         description: Publish VERSION to GitHub Releases after Windows checks
         type: boolean
         default: false
+      match:
+        description: Analyse a real clip with the packaged app in a folder with accents
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -56,9 +60,41 @@ jobs:
             Pizarra-Windows-x64.zip
             SHA256SUMS.txt
             notes.md
+  match:
+    if: github.event_name == 'workflow_dispatch' && (inputs.match || inputs.publish)
+    needs: windows
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Pizarra-Windows-x64
+      - name: Download a public sample clip
+        # 30-second clip shared by roboflow/sports. It is only used here and never stored in this repository.
+        run: |
+          python -m pip install --quiet gdown
+          python -m gdown -O clip.mp4 "https://drive.google.com/uc?id=12TqauVZ9tLAv8kWxTTBFWtgt2hNQ4_ZF"
+          if ((Get-Item clip.mp4).Length -lt 10MB) { throw "Sample clip not available" }
+      - name: Hide the Visual C++ runtime, as on a new PC
+        run: |
+          foreach ($f in Get-ChildItem C:/Windows/System32 -File | Where-Object Name -Match '^(msvcp140|vcomp140|concrt140)') {
+            takeown /F $f.FullName | Out-Null
+            icacls $f.FullName /grant "$($env:USERNAME):F" | Out-Null
+            Rename-Item $f.FullName "$($f.Name).hidden"
+          }
+          if (Test-Path C:/Windows/System32/msvcp140.dll) { throw "Runtime still present" }
+      - name: Install, analyse and manage a real match
+        run: python windows/real_match.py Pizarra-Windows-x64.zip clip.mp4 "C:/Users/Public/José Coach/Análisis fútbol/Pizarra"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-match-results
+          path: real_match.json
+          if-no-files-found: ignore
   release:
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
-    needs: windows
+    needs: [windows, match]
     runs-on: ubuntu-latest
     permissions:
       contents: write

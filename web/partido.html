@@ -55,6 +55,54 @@
           <button class="chip on" aria-pressed="true" data-toggle="trail">Estela</button>
           <button class="chip" aria-pressed="false" data-toggle="lines" title="Dibuja las líneas del campo según la calibración: si no encajan con las reales, calibra el campo">Líneas del campo</button>
         </div>
+        <details id="idReview" class="small">
+          <summary>Revisar identidades</summary>
+          <p>Pausa el vídeo y selecciona un jugador para añadir un fotograma a su ficha. La selección solo se aplica a ese instante.</p>
+          <div class="idRow">
+            <button type="button" class="chip" id="idDraw">Marcar a mano</button>
+            <output id="idSelected" aria-live="polite"></output>
+            <label>Equipo <select id="idTeam"></select></label>
+            <label>Dorsal <input type="number" id="idNumber" min="1" max="99" step="1" inputmode="numeric"></label>
+            <button type="button" class="chip" id="idAdd">Añadir a la ficha</button>
+          </div>
+          <label for="idFile">Importar propuestas o revisión</label>
+          <input type="file" id="idFile" aria-label="Propuestas de identidad" accept=".json">
+          <div id="idControls" hidden>
+            <div class="idRow">
+              <select id="idCases" aria-label="Tramo de juego"></select>
+              <button type="button" class="chip" id="idJump">Ver fotograma</button>
+              <button type="button" class="chip" id="idPlay">Reproducir desde 2 s antes</button>
+              <button type="button" class="chip" id="idNext">Siguiente pendiente</button>
+            </div>
+            <section id="idPair" hidden>
+              <div id="idPairImages"></div>
+              <div id="idPairState" role="status"></div>
+              <button type="button" class="chip" id="idNearby" hidden>Ver fotogramas cercanos</button>
+              <div id="idNearbyImages"></div>
+              <div id="idNearbyState" role="status"></div>
+            </section>
+            <div id="idReading" role="status" hidden></div>
+            <div class="idRow">
+              <button type="button" class="chip" id="idYes">Aceptar etiqueta</button>
+              <button type="button" class="chip" id="idNo">Conservar original</button>
+              <button type="button" class="chip" id="idUndo">Deshacer decisión</button>
+              <button type="button" class="chip" id="idExtend" hidden>Buscar hasta 2 s antes y después</button>
+              <button type="button" class="chip" id="idReturn1" hidden>Buscar en +1 s</button>
+              <button type="button" class="chip" id="idReturn2" hidden>Buscar en +2 s</button>
+              <button type="button" class="chip" id="idCompare" hidden>Ver origen</button>
+              <button type="button" class="chip" id="idRemove" hidden>Eliminar fotograma</button>
+              <button type="button" class="chip" id="idExport">Descargar revisión</button>
+            </div>
+            <label for="idNote">Nota del entrenador para este tramo</label>
+            <textarea id="idNote" rows="2" maxlength="400" placeholder="¿Qué debe repetir o corregir el jugador?"></textarea>
+            <section id="idClips" hidden>
+              <strong>Tramos por identidad aceptada</strong>
+              <div id="idGroups"></div>
+            </section>
+          </div>
+          <small>Para continuar en otro navegador, descarga la revisión y ábrela aquí en el mismo partido. El archivo no incluye vídeo.</small>
+          <output id="idStatus" role="status"></output>
+        </details>
         <div class="timeline" id="timeline">
           <canvas id="timelineCanvas"></canvas>
         </div>
@@ -323,6 +371,9 @@
     </section>
   </main>
   <script src="assets/common.js"></script>
+  <script src="assets/coach.js"></script>
+  <script src="assets/proponer-tramos.js"></script>
+  <script src="assets/identidad.js"></script>
   <script src="assets/partido.js"></script>
   <script src="assets/tour.js"></script>
 </body>

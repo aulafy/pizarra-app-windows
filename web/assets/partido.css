@@ -300,3 +300,35 @@
 #fixOpen{margin:6px 0 10px}
 .gps-box{border:1px solid var(--line,#26322b);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
 .gps-box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+#idReview { padding: 10px 14px; }
+#idReview summary { font-weight: 650; cursor: pointer; }
+#idReview .idRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+#idReview :is(input, select) { max-width: 100%; }
+#idReview select { padding: 6px; border-radius: 6px; }
+#idReview #idYes { color: var(--accent, #9fe870); }
+#idReview output { display: block; margin-top: 6px; }
+
+#idNote { display:block; box-sizing:border-box; width:100%; margin:6px 0 12px; padding:9px; resize:vertical; color:inherit; font:inherit; background:transparent; border:1px solid var(--muted); border-radius:6px; }
+#idClips { margin:12px 0; }
+#idGroups strong { min-width:56px; }
+#idGroups [aria-current=true] { border-color:currentColor; color:var(--accent,#9fe870); }
+#idPair { padding:12px; background:#0d171a; color:#e4edec; border-radius:12px; text-align:center; }
+#idPairImages { display:grid; grid-template-columns:repeat(2,minmax(0,200px)); justify-content:center; gap:12px; }
+#idPair figure { margin:0; }
+#idPair canvas { display:block; width:100%; height:auto; border-radius:6px; margin:6px 0; }
+#idPair figcaption { font-weight:650; font-variant-numeric:tabular-nums; color:#68f3c1; }
+#idPair figure:last-child figcaption, #idReading.conflict { color:#ffd279; }
+#idReading { margin:10px 0; font-weight:650; }
+#idNearby { margin-top:10px; }
+#idNearbyImages { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+#idNearbyImages button { flex:0 1 144px; min-width:0; max-width:46%; margin-top:10px; padding:4px; background:#1b292e; color:inherit; border:1px solid #52646c; border-radius:8px; font-variant-numeric:tabular-nums; cursor:pointer; }
+#idNearbyImages button:is(:hover,:focus-visible) { border-color:#68f3c1; }
+#idNearbyImages canvas { width:100%; height:auto; display:block; margin-bottom:4px; }
+#idNearbyState:not(:empty) { margin-top:8px; }
+#idNearbyImages button { align-self:flex-start; }
+#idNearbyImages .idDetail { border-color:#68f3c1; }
+#idNearbyImages strong { display:block; font-size:11px; color:#68f3c1; }
+#idReview .reviewSummary { flex:1 0 100%; padding:10px 0; border-top:1px solid #536066; }
+#idReview .reviewMetrics { display:flex; flex-wrap:wrap; gap:10px 20px; margin-bottom:8px; }
+#idReview .reviewMetrics strong { display:block; font-size:17px; color:#68f3c1; }

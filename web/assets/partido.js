@@ -45,7 +45,7 @@ function colorOf(t) {
   return t.team ? teamInfo(state.match, t.team).ui : "#9ca3af";
 }
 // nombre: el que puso el entrenador, si no el de la alineación oficial por su puesto (t.pname), si no la etiqueta
-const nameOf = (t) => (t ? state.match?.players?.[t.label] || t.pname || t.label : "?");
+const nameOf = (t) => (t ? state.match?.players?.[t.label] || nombreGlobal(t) || t.label : "?");
 // en el vídeo, el nombre de ese momento (un track puede cambiar de nombre si dos se disputaban el mismo puesto)
 // [nombre, seguro]: seguro = puesto por el entrenador o confirmado por el dorsal; si no, probable (por su puesto)
 function nameAt(t, f) {
@@ -203,6 +203,7 @@ function drawOverlay() {
   }
 
   placeTags(ctx, tags, s, w);
+  state.identityOverlay?.(ctx,f,s);
   const b = d.ball[f];
   if (state.toggles.ball && b) {
     const bx = b[0] * s, by = b[1] * s;
@@ -726,8 +727,8 @@ function drawPlayersTable() {
   // un mismo jugador en varios tramos: si su dorsal se confirmó (o el entrenador le puso nombre), una sola fila
   const idOf = (t) => {
     if (state.match?.players?.[t.label]) return `${t.team}|${state.match.players[t.label]}`;
-    const sure = (t.pseg || []).filter((sg) => sg[2] && sg[3]);
-    return sure.length ? `${t.team}|${sure[0][2]}` : null;
+    const name=nombreGlobal(t);
+    return name && t.pseg?.some(sg=>sg[3]) ? `${t.team}|${name}` : null;
   };
   const groups = new Map(), rows = [];
   d.tracks.forEach((t, i) => {
@@ -1189,7 +1190,7 @@ function bindUI() {
         if (dd < bd) { bd = dd; best = ti; }
       }
     }
-    if (best != null) select(best);
+    if (best != null) { if ($("idReview").open) video.pause(); select(best); }
     else if (video.paused) video.play();
     else video.pause();
   };
@@ -1462,6 +1463,7 @@ function bindUI() {
     if (th && !th.querySelector(".beta-tag")) th.insertAdjacentHTML("beforeend", betaTag("player", state.data.meta));
   }
   state.fillProf?.();
+  state.rawBoxes=state.data.boxes.slice();
   fillBoxGaps(state.data.boxes);
   initFixes();
   // Con cámara que se mueve o que solo ve medio campo, un jugador que sale de plano vuelve con otro identificador:
@@ -1475,6 +1477,7 @@ function bindUI() {
     if (chip) { chip.classList.remove("on"); chip.setAttribute("aria-pressed", "false"); }
   }
   state.fps = state.data.meta.fps; state.n = state.data.meta.frames;
+  setupIdentityReview();
   video.src = `data/${encodeURIComponent(state.id)}.mp4`;
   await new Promise((res) => video.addEventListener("loadeddata", res, { once: true }));
   $("loading").hidden = true;

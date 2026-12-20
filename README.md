@@ -5,7 +5,7 @@ Análisis local de fútbol amateur basado en [Pizarra para Mac 0.9.5](https://gi
 ## Arranque en Windows 10 y 11 x64
 
 1. Descarga el paquete Pizarra-Windows-x64 de la última ejecución correcta de [Windows](../../actions/workflows/windows.yml). Extrae todo en una carpeta con permisos de escritura.
-2. Abre Pizarra.cmd. La primera instalación requiere internet y varios GB libres para Python 3.12 y PyTorch CPU. Si usas el código fuente, instala antes uv y añádelo al PATH.
+2. Abre Pizarra.exe (o Pizarra.cmd). La primera instalación requiere internet y varios GB libres para Python 3.12 y PyTorch CPU. Si usas el código fuente, instala antes uv y añádelo al PATH.
 3. En la biblioteca pulsa Descargar modelos. Después abre un vídeo local. Deja la consola abierta mientras trabajas. Ctrl+C detiene el servidor.
 4. Utiliza siempre la misma carpeta. Los vídeos y análisis se guardan en uploads, output y web/data. Haz una copia antes de actualizar.
 

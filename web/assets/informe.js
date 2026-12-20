@@ -5,7 +5,7 @@ const R = { id: qs("id"), match: null, data: null, fps: 25, n: 0, team: null, st
 
 const T = (k) => teamInfo(R.match, k);
 const other = (k) => (k === "A" ? "B" : "A");
-const nameOf = (t) => R.match?.players?.[t.label] || t.pname || t.label;
+const nameOf = (t) => R.match?.players?.[t.label] || nombreGlobal(t) || t.label;
 
 function hexA(hex, a) {
   const n = parseInt(hex.slice(1), 16);
@@ -413,7 +413,7 @@ function renderMoments() {
 }
 const nameOfLabel = (l) => {
   const t = (R._lab ??= new Map(R.data.tracks.map((x) => [x.label, x]))).get(l);
-  return R.match?.players?.[l] || t?.pname || l;
+  return R.match?.players?.[l] || nombreGlobal(t) || l;
 };
 
 const ROLE_ABBR = { "Lateral izquierdo": "LI", "Lateral derecho": "LD", "Central": "DFC", "Central izquierdo": "DFCI",

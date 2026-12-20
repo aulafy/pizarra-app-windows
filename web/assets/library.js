@@ -125,7 +125,6 @@ document.addEventListener("click", async (e) => {
       ${PUBLIC ? "" : `<button data-act="official" title="Con la fecha y los nombres de los equipos: once, dorsales, cambios y goles del partido (datos públicos de ESPN); los nombres salen encima de los jugadores">Importar alineaciones oficiales</button>`}
       <button data-act="report" title="Envía solo números sobre cómo ha ido el análisis (tipo de vídeo, calidad, tiempos), sin vídeo ni nombres, para que Pizarra mejore con cámaras como la tuya">Enviar informe anónimo</button>
       <button data-act="share" title="Prepara un paquete anónimo (unos fotogramas con las cabezas difuminadas y sus marcas, sin vídeo ni nombres) para enviarlo y mejorar los modelos">Compartir para mejorar Pizarra…</button>
-      <button data-act="numbers" title="Sin alineación oficial (fútbol amateur): lee los dorsales con un modelo de visión del ordenador y pone «#7» (o el nombre de la plantilla) encima de cada jugador. Tarda: hasta 45 min; se puede repetir para seguir">Leer dorsales</button>
       <button data-act="result" title="Para retransmisiones sin marcador en pantalla: el resultado que se enseña en el análisis y el informe">Resultado final…</button>
       <button data-act="swap" title="Si el análisis ha llamado A al equipo que subiste como B (A es la equipación más clara)">Intercambiar nombres de los equipos</button>
       <button data-act="calibrate">Calibrar campo</button><button data-act="delete" class="danger">Borrar partido…</button>`;
@@ -324,7 +323,7 @@ async function modelsBanner() {
   }
   if (dl.running) {
     const pct = dl.total ? Math.round(100 * dl.done / dl.total) : 0;
-    box.innerHTML = `<span style="flex:1"><b>${dl.group === "dorsales" ? "Descargando el lector de dorsales…" : "Descargando los modelos de análisis…"}</b> ${pct} % (${(dl.done / 1e9).toFixed(2)} de ${(dl.total / 1e9).toFixed(2)} GB). Puedes seguir usando el Mac.</span>`;
+    box.innerHTML = `<span style="flex:1"><b>${dl.group === "dorsales" ? "Descargando el lector de dorsales…" : "Descargando los modelos de análisis…"}</b> ${pct} % (${(dl.done / 1e9).toFixed(2)} de ${(dl.total / 1e9).toFixed(2)} GB). Puedes seguir usando el PC.</span>`;
     setTimeout(modelsBanner, 1500); return;
   }
   box.innerHTML = `<span style="flex:1"><b>Falta un paso: descargar los modelos de análisis</b> (1 GB, una sola vez). ${dl.error ? `<br><span style="color:#fca5a5">${esc(dl.error)}</span>` : ""}</span>
@@ -377,6 +376,6 @@ modelsBanner();
 fetch("/api/version").then((r) => r.json()).then((v) => {
   const foot = document.querySelector(".library-footer");
   if (!foot || !v.version || foot.querySelector(".app-version")) return;
-  foot.insertAdjacentHTML("beforeend", ` · <span class="app-version">Pizarra ${esc(v.version)}</span> · <a href="https://github.com/aulafy/pizarra-app-mac/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Novedades</a>`);
+  foot.insertAdjacentHTML("beforeend", ` · <span class="app-version">Pizarra ${esc(v.version)}</span> · <a href="https://github.com/aulafy/pizarra-app-windows/releases" target="_blank" rel="noopener">Novedades</a>`);
 }).catch(() => {});
 

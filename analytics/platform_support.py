@@ -236,27 +236,9 @@ def _unicode_images() -> None:
     cv2.imread, cv2.imwrite = imread, imwrite
 
 
-def _visual_cpp() -> None:
-    """A clean Windows has no Visual C++ runtime, and PyTorch and ONNX cannot load without it. Setup installs the DLLs in
-    the app folder (package msvc-runtime), with no administrator rights: load them first so the others find them."""
-    import ctypes
-    system = Path(os.environ.get("WINDIR", r"C:\Windows")) / "System32"
-    for name in ("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_1.dll", "concrt140.dll", "vcomp140.dll"):
-        if (system / name).exists():
-            continue
-        for folder in (Path(sys.prefix), Path(sys.prefix) / "Scripts"):
-            if (folder / name).exists():
-                try:
-                    ctypes.WinDLL(str(folder / name))
-                    break
-                except OSError:
-                    pass
-
-
 def setup() -> None:
     if not WINDOWS or getattr(os.replace, "patient", False):
         return
-    _visual_cpp()
     for name in ("replace", "rename"):
         setattr(os, name, _patient(getattr(os, name)))
     _unicode_images()

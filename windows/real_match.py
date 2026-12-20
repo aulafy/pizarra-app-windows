@@ -162,6 +162,16 @@ def main():
     wait("reopen", 120, lambda: get("/api/version"), 1)
     check("reopens after being closed abruptly", True, f"{time.monotonic() - t:.0f} s")
     subprocess.run(["taskkill", "/PID", str(reopened.pid), "/T", "/F"], capture_output=True)
+
+    # a new version copied over an older one brings its new libraries
+    site = home / ".venv" / "Lib" / "site-packages"
+    (site / "pizarra_runtime.pth").unlink()
+    (home / ".venv" / "ready-requirements.txt").write_text("older version")
+    updated = subprocess.Popen([str(home / "Pizarra.exe")], cwd=home, env=env, stdout=log, stderr=subprocess.STDOUT,
+                               stdin=subprocess.DEVNULL)
+    wait("update", 900, lambda: get("/api/version"), 2)
+    check("updating over an older version renews the libraries", (site / "pizarra_runtime.pth").is_file())
+    subprocess.run(["taskkill", "/PID", str(updated.pid), "/T", "/F"], capture_output=True)
     return took
 
 

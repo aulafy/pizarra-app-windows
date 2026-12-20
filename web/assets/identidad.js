@@ -559,6 +559,7 @@ function setupIdentityReview() {
     list.selectedIndex=Math.max(0,Math.min(i,rows.length-1));
     persist();
   };
+  $("chooseReview").onclick=()=>picker.click();
   picker.onchange=async()=>{
     const file=picker.files[0];
     if (!file) return;

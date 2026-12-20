@@ -332,3 +332,13 @@
 #idReview .reviewSummary { flex:1 0 100%; padding:10px 0; border-top:1px solid #536066; }
 #idReview .reviewMetrics { display:flex; flex-wrap:wrap; gap:10px 20px; margin-bottom:8px; }
 #idReview .reviewMetrics strong { display:block; font-size:17px; color:#68f3c1; }
+
+#idReview :is(select, input:not([type="file"]), textarea) {
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--card-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+}
+#idReview select { max-width: min(100%, 32ch); }

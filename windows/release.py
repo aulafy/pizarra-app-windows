@@ -34,6 +34,9 @@ def prepare():
         f'[assembly: AssemblyInformationalVersion("{version}")]\n'
         f'[assembly: AssemblyFileVersion("{base}.{preview or 0}")]\n'
         '[assembly: AssemblyProduct("Pizarra for Windows")]\n')
+    notice = "Pizarra is under continuous development."
+    if notice not in notes:
+        notes = f"**{notice}**\n\n{notes}"
     Path("notes.md").write_text(notes + "\n", encoding="utf-8")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
         print(f"version={version}", f"preview={str(bool(preview)).lower()}", sep="\n", file=out)

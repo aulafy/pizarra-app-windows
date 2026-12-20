@@ -376,6 +376,6 @@ modelsBanner();
 fetch("/api/version").then((r) => r.json()).then((v) => {
   const foot = document.querySelector(".library-footer");
   if (!foot || !v.version || foot.querySelector(".app-version")) return;
-  foot.insertAdjacentHTML("beforeend", ` · <span class="app-version">Pizarra ${esc(v.version)}</span> · <a href="https://github.com/aulafy/pizarra-app-windows/releases" target="_blank" rel="noopener">Novedades</a>`);
+  foot.insertAdjacentHTML("beforeend", ` · Pizarra is under continuous development. · <span class="app-version">Pizarra ${esc(v.version)}</span> · <a href="https://github.com/aulafy/pizarra-app-windows/releases" target="_blank" rel="noopener">Novedades</a>`);
 }).catch(() => {});
 

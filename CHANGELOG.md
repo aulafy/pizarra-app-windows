@@ -1,5 +1,13 @@
 # What's new
 
+## 0.10.0-win.2
+
+- Improve contrast for shirt suggestions, team selection and coach notes. Use Check frame under Review identities to inspect a number before adding it.
+- Show a continuous-development notice in the library and include it automatically in future release notes.
+- Includes the experimental local shirt reader and CUDA selection from preview 1. GPU speed and full-match operation on Windows 11 have not been verified.
+
+Download Pizarra-Windows-x64.zip and extract it to a new folder. Back up your library first. Open Pizarra.exe and download the models. This is an unsigned preview.
+
 ## 0.10.0-win.1
 
 **Pizarra is under continuous development.** This unsigned Windows preview includes experimental features.

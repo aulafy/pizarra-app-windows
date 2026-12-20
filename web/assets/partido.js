@@ -419,7 +419,7 @@ function drawTimeline() {
 function drawPlayer() {
   const d = state.data, i = state.selected;
   $("playerEmpty").hidden = i != null; $("playerBody").hidden = i == null;
-  $("legendSel").textContent = i != null ? `${nameOf(d.tracks[i])} en pantalla` : "jugador en pantalla";
+  $("legendSel").textContent = i != null ? `${nameOf(d.tracks[i])} on screen` : "jugador en pantalla";
   if (i == null) return;
   const t = d.tracks[i];
   const [fa, fb] = windowFrames();

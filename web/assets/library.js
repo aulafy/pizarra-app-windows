@@ -50,7 +50,7 @@ function card(m) {
       <div class="match-actions">${PUBLIC || m.status === "queued" ? "" : `<a class="btn sm" href="en-directo.html?id=${encodeURIComponent(m.id)}">Ver en directo</a>`}<button class="btn sm" data-do="cancel" data-id="${esc(m.id)}">Cancelar</button></div>`;
   }
   return `<article class="card match">
-    <a class="thumb" ${ready ? `href="partido.html?id=${encodeURIComponent(m.id)}" style="background-image:url('data/${encodeURIComponent(m.id)}.jpg')"` : ""}>
+    <a class="thumb" ${ready ? `href="partido.html?id=${encodeURIComponent(m.id)}" aria-label="Abrir análisis" style="background-image:url('data/${encodeURIComponent(m.id)}.jpg')"` : ""}>
       ${ready ? "" : `<div class="placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></div>`}
       ${m.seconds ? `<span class="dur">${mmss(m.seconds)}</span>` : ""}
     </a>

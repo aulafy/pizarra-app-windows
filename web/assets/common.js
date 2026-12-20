@@ -115,7 +115,7 @@ document.addEventListener("keydown", (e) => {
   const el = e.target;
   if ((e.key !== "Enter" && e.key !== " ") || !el.matches?.("[data-pulsa]")) return;
   e.preventDefault(); e.stopPropagation();
-  const clave = ["i", "mid", "frame", "f", "sort"].find((k) => el.dataset[k] != null), sel = clave && `[data-pulsa][data-${clave}="${CSS.escape(el.dataset[clave])}"]`;
+  const clave = ["i", "mid", "frame", "f", "sort", "id", "clip"].find((k) => el.dataset[k] != null), sel = clave && `[data-pulsa][data-${clave}="${CSS.escape(el.dataset[clave])}"]`;
   el.click();
   if (sel && !el.isConnected) document.querySelector(sel)?.focus({ preventScroll: true });   // la lista se ha vuelto a pintar
 });

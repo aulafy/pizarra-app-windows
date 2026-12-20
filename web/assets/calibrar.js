@@ -144,7 +144,7 @@ function drawPlan() {
 function drawSide() {
   const pts = ptsOf(C.frame), H = frameH(C.frame), errs = H ? errors(C.frame, H) : [];
   $("frameInfo").textContent = `· ${mmss(C.frame / C.fps)} (frame ${C.frame})`;
-  $("pts").innerHTML = pts.length ? pts.map((p, i) => `<div class="pt ${C.selPoint === p.id ? "sel" : ""}" data-id="${p.id}">
+  $("pts").innerHTML = pts.length ? pts.map((p, i) => `<div class="pt ${C.selPoint === p.id ? "sel" : ""}" data-id="${p.id}" tabindex="0" data-pulsa>
       <span>${esc(labelOf(p.id))}</span>
       <span class="err ${errs[i] > 1.5 ? "bad" : ""}">${H ? `${fmt(errs[i], 1)} m` : ""}</span>
       <button data-del="${p.id}" title="Quitar" aria-label="Quitar punto"><svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>`).join("")

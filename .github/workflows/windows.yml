@@ -1,0 +1,28 @@
+name: Windows
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - name: Install and verify imports
+        run: ./windows/install.ps1
+      - name: Local HTTP and video check
+        run: .venv/Scripts/python.exe windows/smoke.py
+      - name: Package
+        run: |
+          git archive HEAD -o source.zip
+          Expand-Archive source.zip -DestinationPath package
+          Copy-Item (Get-Command uv.exe).Source package/windows/uv.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pizarra-Windows-x64
+          path: package/

@@ -1,0 +1,82 @@
+{
+ "base_url": "https://github.com/aulafy/pizarra-app-mac/releases/download/modelos-v1/",
+ "groups": {
+  "analisis": {
+   "title": "Modelos de análisis",
+   "items": [
+    {
+     "installs": "football-player-detection.pt",
+     "format": "pt",
+     "files": [
+      {
+       "name": "football-player-detection.pt",
+       "size": 136802409,
+       "sha256": "75b09c377fbf9d0791d23f6cfb689f5aed6eaa43a6818bd1fb884cf7507fffaf",
+       "drive": "17PXFNlx-jI7VjVo_vQnB1sONjRyvoB-q"
+      }
+     ]
+    },
+    {
+     "installs": "football-pitch-detection.pt",
+     "format": "pt",
+     "files": [
+      {
+       "name": "football-pitch-detection.pt",
+       "size": 140212306,
+       "sha256": "28f68f7c4056d6d9b137efd2e7ab5f3c494039380c63831649126ced25628b36",
+       "drive": "1Ma5Kt86tgpdjCTKfum79YMgNnSjcoOyf"
+      }
+     ]
+    },
+    {
+     "installs": "siglip-base-patch16-224",
+     "format": "zip",
+     "files": [
+      {
+       "name": "siglip-base-patch16-224.zip",
+       "size": 757847162,
+       "sha256": "1c63a860885c89594c41984c85725d6c52082ee7c11a0b6cd5fdd80844881855"
+      }
+     ]
+    }
+   ]
+  },
+  "dorsales": {
+   "title": "Lector de dorsales",
+   "items": [
+    {
+     "installs": "Qwen3-VL-4B-Instruct-4bit",
+     "format": "tar",
+     "files": [
+      {
+       "name": "qwen3-vl-4b-4bit.tar.partaa",
+       "size": 1992294400,
+       "sha256": "d29fd18a3b09584f8bbbc7f5713af9467ea64d420a6fb9056644c39646ab1d80"
+      },
+      {
+       "name": "qwen3-vl-4b-4bit.tar.partab",
+       "size": 1117450240,
+       "sha256": "9bdab962764bc17d2f505a154f9ec43238f6a5b4419f96b165f4ae23fa976175"
+      }
+     ]
+    }
+   ]
+  },
+  "movimiento": {
+   "title": "Análisis del movimiento (experimental)",
+   "items": [
+    {
+     "installs": "movimiento",
+     "format": "zip",
+     "files": [
+      {
+       "name": "movimiento.zip",
+       "size": 146137387,
+       "sha256": "c29e138de83b46dfb87b37b420bc3b242f13ff33b4e665eae715bc9ecdb4a61c"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

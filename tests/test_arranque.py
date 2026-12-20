@@ -17,8 +17,9 @@ def lanzar():
 def test_para_el_analisis_que_quedo_suelto():
     with tempfile.TemporaryDirectory() as t:
         serve.TRABAJO = Path(t) / "t.json"
-        p = lanzar(); time.sleep(.3)
-        arbol = serve.plat.process_tree(p.pid)
+        p = lanzar(); fin = time.monotonic() + 20
+        while len(arbol := serve.plat.process_tree(p.pid)) < 2 and time.monotonic() < fin:
+            time.sleep(.05)      # a new process can take a while to start on Windows
         assert len(arbol) >= 2
         serve.TRABAJO.write_text(json.dumps(dict(pid=p.pid, nacido=serve.plat.born(p.pid))))
         serve.parar_huerfano(); p.wait(5); time.sleep(.2)

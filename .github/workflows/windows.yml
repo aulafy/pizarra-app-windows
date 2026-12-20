@@ -1,15 +1,30 @@
 name: Windows
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish VERSION to GitHub Releases after Windows checks
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   windows:
     runs-on: windows-2022
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      preview: ${{ steps.meta.outputs.preview }}
     timeout-minutes: 30
     env:
       PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
+      - name: Validate version and release notes
+        id: meta
+        run: python windows/release.py prepare
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: false
@@ -24,13 +39,48 @@ jobs:
           git archive HEAD -o source.zip
           Expand-Archive source.zip -DestinationPath package
           Copy-Item (Get-Command uv.exe).Source package/windows/uv.exe
-          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:exe /out:package\Pizarra.exe .\windows\Pizarra.cs
+          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:exe /out:package\Pizarra.exe .\windows\Pizarra.cs ReleaseInfo.cs
           if ($LASTEXITCODE -ne 0) { throw "Pizarra.exe" }
           Copy-Item package/Pizarra.exe .
           $env:PIZARRA_TEST = '1'
           .venv/Scripts/python.exe windows/smoke.py
           if ($LASTEXITCODE -ne 0) { throw "Launcher smoke test failed" }
+          python windows/release.py package
       - uses: actions/upload-artifact@v4
         with:
           name: Pizarra-Windows-x64
-          path: package/
+          if-no-files-found: error
+          path: |
+            Pizarra-Windows-x64.zip
+            SHA256SUMS.txt
+            notes.md
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: windows-release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Pizarra-Windows-x64
+      - name: Publish verified Windows package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.windows.outputs.version }}
+          PREVIEW: ${{ needs.windows.outputs.preview }}
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS.txt
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          tag="v$VERSION"
+          if gh api "repos/$GH_REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "Tag $tag already exists. Bump VERSION first."
+            exit 1
+          fi
+          flags=()
+          if [[ "$PREVIEW" == true ]]; then flags+=(--prerelease); fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Pizarra for Windows · $VERSION" \
+            --notes-file notes.md "${flags[@]}" Pizarra-Windows-x64.zip SHA256SUMS.txt

@@ -78,7 +78,7 @@ jobs:
           if ((Get-Item clip.mp4).Length -lt 10MB) { throw "Sample clip not available" }
       - name: Hide the Visual C++ runtime, as on a new PC
         run: |
-          foreach ($f in Get-ChildItem C:/Windows/System32 -File | Where-Object Name -Match '^(msvcp140|vcomp140|concrt140)') {
+          foreach ($f in Get-ChildItem C:/Windows/System32 -File | Where-Object Name -Match '^(msvcp140|vcomp140|concrt140|vcruntime140_threads)') {
             takeown /F $f.FullName | Out-Null
             icacls $f.FullName /grant "$($env:USERNAME):F" | Out-Null
             Rename-Item $f.FullName "$($f.Name).hidden"

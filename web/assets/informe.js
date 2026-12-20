@@ -483,7 +483,7 @@ function renderAll() {
     const btn = $("pdfBtn"), label = btn.lastChild.textContent;
     btn.disabled = true; btn.lastChild.textContent = " Preparando PDF…";
     toast("Preparando el PDF del informe (unos segundos)…", 4000);
-    const fname = `Informe ${T("A").name} - ${T("B").name}${R.team !== (R.match.our || "A") ? ` (${T(R.team).name})` : ""}.pdf`;
+    const fname = `Report ${T("A").name} - ${T("B").name}${R.team !== (R.match.our || "A") ? ` (${T(R.team).name})` : ""}.pdf`;
     if (window.pywebview?.api?.save_pdf) {               // app de escritorio: se guarda en Descargas y se enseña en el Finder
       try {
         const r = await window.pywebview.api.save_pdf(R.id, R.team, fname);

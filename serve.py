@@ -97,7 +97,7 @@ def report_pdf(mid: str, team: str, port: int) -> Path:
     """PDF del informe (informe.html) de un partido y equipo; se reutiliza si los datos no han cambiado."""
     chrome = next((c for c in CHROMES if Path(c).exists()), None) or shutil.which("google-chrome") or shutil.which("chromium")
     if not chrome:
-        raise FileNotFoundError("No hay Chrome, Chromium, Edge ni Brave instalado para generar el PDF")
+        raise FileNotFoundError("Install Edge or Chrome to generate a PDF")
     out = ROOT / "output" / mid / f"informe_{team}.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)
     deps = [DATA / f"{mid}.json", DATA / "matches.json", WEB / "informe.html", WEB / "assets" / "informe.js"]
@@ -113,7 +113,7 @@ def report_pdf(mid: str, team: str, port: int) -> Path:
                         "--virtual-time-budget=60000", "--no-pdf-header-footer", f"--print-to-pdf={tmp}", url],
                        capture_output=True, timeout=240)
         if not tmp.exists() or tmp.stat().st_size < 10_000:
-            raise RuntimeError("El navegador no generó el PDF")
+            raise RuntimeError("The browser did not generate the PDF")
         tmp.replace(out)
     return out
 
@@ -221,7 +221,7 @@ def run_recalibration(mid: str) -> None:
                 set_progress(mid, "recompute", 0.5)
     log.close()
     if p.wait() != 0:
-        raise RuntimeError(f"La calibración falló; ver output/{mid}.calib.log")
+        raise RuntimeError(f"Calibration failed. See output/{mid}.calib.log")
 
 
 def send_report(rep: dict) -> dict:
@@ -251,7 +251,7 @@ def send_report(rep: dict) -> dict:
         return dict(sent=False, mailto=f"mailto:{contact}?subject={subj}&body={quote(body)}")
     dest = Path.home() / "Downloads" / f"pizarra-informe-{rep.get('report_id')}.json"
     dest.write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str))
-    subprocess.Popen(["explorer.exe", "/select,", str(str(dest))])
+    subprocess.Popen(["explorer.exe", "/select,", str(dest)])
     return dict(sent=False, file=dest.name)
 
 
@@ -266,13 +266,13 @@ def models_status() -> dict:
         dict(id="campo", required=True, ok=have(M / "pitch_640.mlpackage", C / "pitch_640.mlpackage",
                                                M / "football-pitch-detection.pt", D / "football-pitch-detection.pt")),
         dict(id="equipos", required=True, ok=have(M / "siglip-base-patch16-224", hub / "models--google--siglip-base-patch16-224"),
-             note="si falta, se descarga sola en el primer análisis (hace falta internet)"),
+             note="Downloaded during setup. Internet required."),
         dict(id="movimiento", required=False, ok=have(M / "movimiento" / "rtmpose-m_simcc-body7_pt-body7-halpe26_700e-256x192-4d3e73dd_20230605.onnx")),
         dict(id="dorsales", required=False, ok=have(M / "Qwen3-VL-4B-Instruct-4bit", M / "Qwen2.5-VL-7B-Instruct-4bit",
                                                    hub / "models--mlx-community--Qwen3-VL-4B-Instruct-4bit",
                                                    hub / "models--mlx-community--Qwen2.5-VL-7B-Instruct-4bit")),
     ]
-    return dict(ok=all(i["ok"] for i in items if i["required"] and i["id"] != "equipos"), items=items)
+    return dict(ok=all(i["ok"] for i in items if i["required"]), items=items)
 
 
 def ensure_models(mid: str) -> None:
@@ -290,7 +290,7 @@ def ensure_models(mid: str) -> None:
                                                 f"({j.get('done', 0) / 1e9:.1f} de {max(j.get('total', 0), 1) / 1e9:.1f} GB)")
         time.sleep(2)
     if not models_status()["ok"]:
-        raise RuntimeError(models_dl.JOB.get("error") or "Faltan los modelos de análisis: pulsa «Descargar modelos»")
+        raise RuntimeError(models_dl.JOB.get("error") or "Click Download models before starting analysis")
 
 
 AUTO_NUMBERS = os.environ.get("PIZARRA_AUTO_NUMBERS", "1") != "0"   # leer dorsales al terminar cada análisis
@@ -317,7 +317,7 @@ def run_numbers(mid: str) -> str:
             set_progress(mid, "numbers", frac, step="Leyendo dorsales")
     log.close()
     if p.wait() != 0:
-        raise RuntimeError(f"La lectura de dorsales falló; ver output/{mid}.numbers.log")
+        raise RuntimeError(f"Shirt number recognition failed. See output/{mid}.numbers.log")
     done = re.findall(r"hecho: ([^\n]+)", buf)
     meta_p = ROOT / "output" / mid / "meta.json"
     vpath = (json.loads(meta_p.read_text()).get("video_path") if meta_p.exists() else None) or str(video)
@@ -388,7 +388,7 @@ def transcode(mid: str, src: Path, dst: Path) -> None:
             except ValueError:
                 pass
     if p.wait() != 0:
-        raise RuntimeError("No se pudo convertir el vídeo (¿formato no soportado?)")
+        raise RuntimeError("Video conversion failed. Check the file format.")
 
 
 def run_analysis(mid: str, video: Path) -> None:
@@ -421,9 +421,9 @@ def run_analysis(mid: str, video: Path) -> None:
     code = p.wait()
     if code == 3:                                        # analyze.py: el campo no se reconoce
         msg = re.findall(r"CALIBRATION_NEEDED: (.+)", buf)
-        raise CalibrationNeededError(msg[-1] if msg else "Hay que calibrar el campo a mano.")
+        raise CalibrationNeededError(msg[-1] if msg else "Calibrate the pitch manually.")
     if code != 0:
-        raise RuntimeError(f"El análisis falló; ver output/{mid}.log")
+        raise RuntimeError(f"Analysis failed. See output/{mid}.log")
 
 
 class CalibrationNeededError(RuntimeError):
@@ -436,7 +436,7 @@ def try_official(mid: str, export: bool = False) -> dict:
     from analytics.official import import_for_match
     m = next((x for x in load() if x["id"] == mid), None)
     if not m:
-        return {"error": "Partido no encontrado"}
+        return {"error": "Match not found"}
     try:
         res = import_for_match(m, ROOT / "output" / mid)
     except Exception as e:  # noqa: BLE001
@@ -498,7 +498,7 @@ def worker() -> None:
             r = subprocess.run([PY, "export_web.py", mid, "--video", str(video)], cwd=ROOT,
                                capture_output=True, text=True)
             if r.returncode != 0:
-                raise RuntimeError("No se pudieron exportar los datos para la web")
+                raise RuntimeError("Could not export the analysis")
             update(mid, status="ready", stage=None, progress=1.0, processed=datetime.now().isoformat(timespec="seconds"))
             # dorsales automáticos al terminar, si el lector está instalado (Qwen3-VL-4B: cabe en el tiempo de análisis)
             if AUTO_NUMBERS and NUMBERS_PY.exists() and next((i["ok"] for i in models_status()["items"]
@@ -571,12 +571,12 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         u, parts = self._route()
         if PUBLIC_EDITION and parts[:2] in (["api", "forecast"], ["api", "news"]):
-            return self._err(404, "No disponible en esta edición")
+            return self._err(404, "Unavailable in this edition")
         if len(parts) == 5 and parts[:2] == ["api", "matches"] and parts[3] == "export" and parts[4] in ("metrica", "sportscode"):
             # exportaciones estándar (tools/exportar.py): tracking Metrica para kloppy; cortes XML de Sportscode
             mid = parts[2]
             if not (ROOT / "output" / mid / "tracks.csv").exists():
-                return self._err(404, "Partido no encontrado")
+                return self._err(404, "Match not found")
             from tools import exportar
             if parts[4] == "metrica":
                 body, ctype, name = exportar.metrica(mid), "application/zip", f"pizarra_{mid}_tracking_metrica.zip"
@@ -611,7 +611,7 @@ class Handler(SimpleHTTPRequestHandler):
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             kind = q.get("kind", "club")
             if kind not in ("club", "intl"):
-                return self._err(400, "Tipo no válido")
+                return self._err(400, "Invalid type")
             fc = forecast_service.get(kind)
             if parts[2:] == ["teams"]:
                 return self._json(dict(kind=kind, teams=[dict(key=k, name=n) for k, n in fc.teams],
@@ -619,7 +619,7 @@ class Handler(SimpleHTTPRequestHandler):
                                        reliability=forecast_service.BACKTEST[kind]))
             home, away = q.get("home"), q.get("away")
             if not home or not away or home == away:
-                return self._err(400, "Elige dos equipos distintos")
+                return self._err(400, "Choose two different teams")
             def num(v):
                 try:
                     return max(-300.0, min(300.0, float(v)))
@@ -645,7 +645,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(matches)
             m = next((x for x in matches if x["id"] == parts[2]), None)
             if not m:
-                return self._err(404, "Partido no encontrado")
+                return self._err(404, "Match not found")
             if parts[3:] == ["report.pdf"]:
                 team = (parse_qs(u.query).get("team") or [m.get("our") or "A"])[0]
                 team = team if team in ("A", "B") else "A"
@@ -654,12 +654,12 @@ class Handler(SimpleHTTPRequestHandler):
                 except Exception as e:  # noqa: BLE001
                     return self._err(503, str(e))
                 tn = lambda k: ((m.get("teams") or {}).get(k) or {}).get("name") or k
-                name = f"Informe {tn('A')} - {tn('B')}.pdf"
+                name = f"Report {tn('A')} - {tn('B')}.pdf"
                 from urllib.parse import quote as _q
                 body = pdf.read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/pdf")
-                self.send_header("Content-Disposition", f"attachment; filename=\"informe.pdf\"; filename*=UTF-8''{_q(name)}")
+                self.send_header("Content-Disposition", f"attachment; filename=\"report.pdf\"; filename*=UTF-8''{_q(name)}")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
@@ -673,9 +673,9 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             except json.JSONDecodeError:
-                return self._err(400, "JSON no válido")
+                return self._err(400, "Invalid JSON")
             it = dataset.update(parts[2], body.get("status"), body.get("H"))
-            return self._json(it) if it else self._err(404, "Muestra no encontrada")
+            return self._json(it) if it else self._err(404, "Sample not found")
         if parts[:2] == ["api", "news"] and len(parts) == 3:
             from analytics import news
             try:
@@ -683,13 +683,13 @@ class Handler(SimpleHTTPRequestHandler):
                 f = news.set_status(parts[2], body.get("status"), body.get("importance"))
             except (json.JSONDecodeError, ValueError) as e:
                 return self._err(400, str(e))
-            return self._json(f) if f else self._err(404, "Hecho no encontrado")
+            return self._json(f) if f else self._err(404, "Fact not found")
         if parts[:2] != ["api", "matches"] or len(parts) != 3:
-            return self._err(404, "No encontrado")
+            return self._err(404, "Not found")
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         except json.JSONDecodeError:
-            return self._err(400, "JSON no válido")
+            return self._err(400, "Invalid JSON")
         fields = {k: v for k, v in body.items() if k in EDITABLE}
         if isinstance(fields.get("teams"), dict):
             # Un color cambiado a mano deja de ser automático (el análisis ya no lo sobrescribe)
@@ -715,14 +715,14 @@ class Handler(SimpleHTTPRequestHandler):
             from analytics.context import normalize
             fields["context"] = normalize(fields["context"])
         m = update(parts[2], **fields)
-        return self._json(m) if m else self._err(404, "Partido no encontrado")
+        return self._json(m) if m else self._err(404, "Match not found")
 
     def do_POST(self):
         u, parts = self._route()
         if PUBLIC_EDITION and parts[:2] in (["api", "forecast"], ["api", "news"]):
-            return self._err(404, "No disponible en esta edición")
+            return self._err(404, "Unavailable in this edition")
         if parts[:2] == ["api", "matches"] and len(parts) == 4 and parts[3] == "official" and PUBLIC_EDITION:
-            return self._err(404, "No disponible en esta edición")
+            return self._err(404, "Unavailable in this edition")
         if parts[:2] == ["api", "matches"] and len(parts) == 4 and parts[3] == "official":
             res = try_official(parts[2], export=True)
             return self._err(422, res["error"]) if "error" in res else self._json(res)
@@ -731,11 +731,11 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             except json.JSONDecodeError:
-                return self._err(400, "JSON no válido")
+                return self._err(400, "Invalid JSON")
             m = next((x for x in load() if x["id"] == body.get("id")), None)
             q = str(body.get("q") or "").strip()[:300]
             if not m or not q:
-                return self._err(400, "Falta el partido o la pregunta")
+                return self._err(400, "Missing match or question")
             teams = {k: (m.get("teams") or {}).get(k, {}).get("name") or k for k in "AB"}
             return self._json(ask.translate(q, teams, m.get("our") or "A"))
         if parts == ["api", "movimiento"]:
@@ -748,15 +748,15 @@ class Handler(SimpleHTTPRequestHandler):
                 if box is not None and (len(box) != 4 or box[2] <= box[0] or box[3] <= box[1]):
                     box = None
             except (json.JSONDecodeError, TypeError, ValueError, KeyError):
-                return self._err(400, "Faltan el partido, el inicio o el final")
+                return self._err(400, "Missing match, start or end time")
             if not any(x["id"] == mid for x in load()) or not video_of(mid).exists():
-                return self._err(404, "Partido o vídeo no encontrado")
+                return self._err(404, "Match or video not found")
             if not (0 <= start < end) or end - start > MOV_MAX_S:
-                return self._err(400, f"Elige un tramo de hasta {MOV_MAX_S:.0f} s")
+                return self._err(400, f"Choose a clip of up to {MOV_MAX_S:.0f} seconds")
             if not models_status_item("movimiento"):
-                return self._err(409, "Faltan los modelos del análisis del movimiento")
+                return self._err(409, "Download the movement analysis models first")
             if MOV_JOB.get("running"):
-                return self._err(409, "Ya hay un análisis del movimiento en marcha")
+                return self._err(409, "Movement analysis is already running")
             MOV_JOB.update(running=True, id=mid, error=None)
             threading.Thread(target=run_movement, args=(mid, start, end, track, box), daemon=True).start()
             return self._json(MOV_JOB, 202)
@@ -773,11 +773,11 @@ class Handler(SimpleHTTPRequestHandler):
             mid = parts[2]
             m = next((x for x in load() if x["id"] == mid), None)
             if m is None or m.get("demo"):
-                return self._err(404, "Partido no encontrado")
+                return self._err(404, "Match not found")
             if m.get("status") in ("queued", "processing"):
-                return self._err(409, "El partido ya se está procesando")
+                return self._err(409, "The match is already being processed")
             if not any(UPLOADS.glob(f"{mid}.orig*")):
-                return self._err(409, "No está el vídeo original para volver a analizarlo")
+                return self._err(409, "Original video unavailable for reanalysis")
             m = update(mid, status="queued", stage=None, progress=0.0, error=None, needs_calibration=False)
             jobs.put(("analyze", mid))
             return self._json(m, 202)
@@ -786,9 +786,9 @@ class Handler(SimpleHTTPRequestHandler):
             from analytics import models_dl
             group = parts[3]
             if group not in models_dl.manifest()["groups"]:
-                return self._err(404, "Grupo de modelos desconocido")
+                return self._err(404, "Unknown model group")
             if not models_dl.start(group, os.environ.get("PIZARRA_MODELS_URL")):
-                return self._err(409, "Ya hay una descarga en marcha")
+                return self._err(409, "A download is already running")
             return self._json(dict(models_dl.JOB), 202)
         if len(parts) == 4 and parts[:2] == ["api", "matches"] and parts[3] == "report":
             # informe anónimo de calidad: al servidor del proyecto si está configurado (edition.json
@@ -796,7 +796,7 @@ class Handler(SimpleHTTPRequestHandler):
             # (edition.json «contact» o PIZARRA_CONTACT); sin ninguna de las dos, archivo en Descargas
             mid = parts[2]
             if not (ROOT / "output" / mid / "meta.json").exists():
-                return self._err(404, "Partido no encontrado")
+                return self._err(404, "Match not found")
             from tools.bench_report import build as _bench
             rep = _bench(mid)
             rep["report_id"] = secrets.token_hex(6)
@@ -804,11 +804,11 @@ class Handler(SimpleHTTPRequestHandler):
         if len(parts) == 4 and parts[:2] == ["api", "escaneo"] and parts[3] == "labels":
             d_ = DATA / "escaneo" / Path(parts[2]).name
             if not (d_ / "recepciones.json").exists():
-                return self._err(404, "No hay recepciones exportadas para ese partido")
+                return self._err(404, "No exported receptions for this match")
             body = self.rfile.read(int(self.headers.get("Content-Length", 0)) or 0)
             lab = json.loads(body or b"{}")
             if not isinstance(lab, dict):
-                return self._err(400, "Etiquetas no válidas")
+                return self._err(400, "Invalid labels")
             (d_ / "labels.json").write_text(json.dumps(lab, ensure_ascii=False))
             return self._json(dict(ok=True, n=len(lab)))
         if len(parts) == 4 and parts[:2] == ["api", "matches"] and parts[3] == "fixhint":
@@ -817,17 +817,17 @@ class Handler(SimpleHTTPRequestHandler):
             pairs = (body.get("pairs") or [])[:30]
             video = video_of(parts[2])
             if not video.exists():
-                return self._err(404, "Vídeo no encontrado")
+                return self._err(404, "Video not found")
             try:
                 from analytics import fixhint
                 return self._json(dict(scores=fixhint.scores(video, pairs)))
             except Exception as e:  # noqa: BLE001
-                return self._err(500, f"No se pudo calcular la pista: {e}"[:200])
+                return self._err(500, f"Could not calculate the hint: {e}"[:200])
         if len(parts) == 4 and parts[:2] == ["api", "matches"] and parts[3] == "gps":
             # comparar un jugador con su GPS (GPX/TCX del reloj o chaleco), en este Mac (tools/gps_compare.py)
             mid = parts[2]
             if not (ROOT / "output" / mid / "tracks.csv").exists():
-                return self._err(404, "Partido no encontrado")
+                return self._err(404, "Match not found")
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             import tempfile
             from tools import gps_compare
@@ -839,7 +839,7 @@ class Handler(SimpleHTTPRequestHandler):
             except SystemExit as e:
                 return self._err(400, str(e))
             except Exception:  # noqa: BLE001
-                return self._err(400, "No se pudo leer el archivo: tiene que ser el GPX o TCX de la sesión")
+                return self._err(400, "Could not read the file. Choose a GPX or TCX session file")
             finally:
                 Path(fh.name).unlink(missing_ok=True)
             return self._json(dict(result=res, text=gps_compare.explain(res)))
@@ -850,26 +850,26 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 rep = json.loads(r.stdout[r.stdout.index("{"):])
             except ValueError:
-                return self._err(500, "No se pudo hacer la prueba")
+                return self._err(500, "Test failed")
             return self._json(rep)
         if parts == ["api", "report", "send"]:
             rep = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             if rep.get("kind") not in ("federated_eval", "gps_eval"):
-                return self._err(400, "Informe no válido")
+                return self._err(400, "Invalid report")
             return self._json(send_report(rep))
         if len(parts) == 4 and parts[:2] == ["api", "matches"] and parts[3] == "share":
             # «Compartir para mejorar Pizarra»: paquete anónimo en Descargas (tools/share_contribution.py)
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             if body.get("accepted") is not True:
-                return self._err(400, "Hay que aceptar el acuerdo de aportación de datos")
+                return self._err(400, "Accept the data contribution agreement first")
             mid = parts[2]
             if not (DATA / f"{mid}.json").exists():
-                return self._err(404, "Partido no encontrado")
+                return self._err(404, "Match not found")
             r = subprocess.run([PY, "-W", "ignore", "tools/share_contribution.py", mid], cwd=ROOT, capture_output=True,
                                text=True, timeout=600)
             path = (r.stdout.strip().splitlines() or [""])[-1]
             if r.returncode != 0 or not path.endswith(".zip"):
-                return self._err(500, "No se pudo preparar el paquete")
+                return self._err(500, "Could not prepare the package")
             subprocess.Popen(["explorer.exe", "/select,", str(path)])                 # enseñarlo en el Finder
             return self._json(dict(ok=True, path=path, name=Path(path).name))
         if len(parts) == 4 and parts[:2] == ["api", "matches"] and parts[3] == "numbers":
@@ -877,11 +877,11 @@ class Handler(SimpleHTTPRequestHandler):
             mid = parts[2]
             m = next((x for x in load() if x["id"] == mid), None)
             if m is None:
-                return self._err(404, "Partido no encontrado")
+                return self._err(404, "Match not found")
             if m.get("status") != "ready":
-                return self._err(409, "El partido todavía se está procesando")
+                return self._err(409, "The match is still being processed")
             if not NUMBERS_PY.exists():
-                return self._err(501, "Falta el modelo de visión (.venv-vlm): ver SETUP.md")
+                return self._err(501, "Vision model unavailable on Windows. See SETUP.md")
             m = update(mid, status="processing", stage="numbers", step="Leyendo dorsales", progress=0.0,
                        numbers_error=None)
             jobs.put(("numbers", mid))
@@ -890,25 +890,25 @@ class Handler(SimpleHTTPRequestHandler):
             mid = parts[2]
             m = next((x for x in load() if x["id"] == mid), None)
             if m is None:
-                return self._err(404, "Partido no encontrado")
+                return self._err(404, "Match not found")
             if m.get("status") != "ready":
-                return self._err(409, "El partido todavía se está procesando")
+                return self._err(409, "The match is still being processed")
             total = sum(len(a.get("points", [])) for a in (m.get("calibration") or {}).get("anchors", []))
             if total < 4:
-                return self._err(400, "Hacen falta al menos 4 puntos marcados en total")
+                return self._err(400, "Mark at least four points in total")
             m = update(mid, status="processing", stage="calibrate", progress=0.0, calib_error=None)
             jobs.put(("recalibrate", mid))
             return self._json(m, 202)
         if parts != ["api", "matches"]:
-            return self._err(404, "No encontrado")
+            return self._err(404, "Not found")
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         length = int(self.headers.get("Content-Length", 0))
         if length <= 0:
-            return self._err(400, "Falta el vídeo")
+            return self._err(400, "Missing video")
         name = q.get("filename", "video.mp4")
         ext = Path(name).suffix.lower() or ".mp4"
         if ext not in {".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm"}:
-            return self._err(400, "Formato de vídeo no soportado")
+            return self._err(400, "Unsupported video format")
         mid = datetime.now().strftime("p%Y%m%d_%H%M%S_") + secrets.token_hex(2)
         UPLOADS.mkdir(exist_ok=True)
         dst = UPLOADS / f"{mid}.orig{ext}"
@@ -922,7 +922,7 @@ class Handler(SimpleHTTPRequestHandler):
                 remaining -= len(chunk)
         if remaining > 0:
             dst.unlink(missing_ok=True)
-            return self._err(400, "Subida incompleta")
+            return self._err(400, "Incomplete upload")
 
         def team(k, default_color):
             return {"name": q.get(f"team{k}", "").strip() or ("Equipación clara" if k == "A" else "Equipación oscura"),
@@ -947,17 +947,17 @@ class Handler(SimpleHTTPRequestHandler):
     def do_DELETE(self):
         u, parts = self._route()
         if parts[:2] != ["api", "matches"] or len(parts) != 3:
-            return self._err(404, "No encontrado")
+            return self._err(404, "Not found")
         mid = parts[2]
         with lock:
             matches = json.loads(MATCHES.read_text()) if MATCHES.exists() else []
             m = next((x for x in matches if x["id"] == mid), None)
             if m is None:
-                return self._err(404, "Partido no encontrado")
+                return self._err(404, "Match not found")
             if m.get("demo"):
-                return self._err(403, "Los clips de demostración no se pueden borrar")
+                return self._err(403, "Demo clips cannot be deleted")
             if m.get("status") in ("queued", "processing"):
-                return self._err(409, "Espera a que termine el análisis")
+                return self._err(409, "Wait for the analysis to finish")
             matches.remove(m)
             save(matches)
         for p in [*UPLOADS.glob(f"{mid}.*"), DATA / f"{mid}.json", DATA / f"{mid}.mp4", DATA / f"{mid}.jpg", ROOT / "output" / f"{mid}.log"]:

@@ -74,7 +74,7 @@ Object.assign(window.PIZARRA_EN = window.PIZARRA_EN || {}, {
   "Descargar modelos": "Download models",
   "Para leer dorsales hace falta descargar el lector (2,9 GB, una sola vez). ¿Descargarlo ahora?": "Reading shirt numbers needs the reader to be downloaded (2.9 GB, only once). Download it now?",
   "Descargando el lector de dorsales; cuando termine, vuelve a pulsar «Leer dorsales»": "Downloading the shirt-number reader; when it finishes, press “Read shirt numbers” again",
-  "{0} % ({1} de {2} GB). Puedes seguir usando el Mac.": "{0}% ({1} of {2} GB). You can keep using your PC.",
+  "{0} % ({1} de {2} GB). Puedes seguir usando el PC.": "{0}% ({1} of {2} GB). You can keep using your PC.",
   "Enviar informe anónimo": "Send anonymous report",
   "Envía solo números sobre cómo ha ido el análisis (tipo de vídeo, calidad, tiempos), sin vídeo ni nombres, para que Pizarra mejore con cámaras como la tuya": "Sends only numbers about how the analysis went (video type, quality, times), no video or names, so Pizarra improves with cameras like yours",
   "Informe anónimo enviado. ¡Gracias!": "Anonymous report sent. Thank you!",

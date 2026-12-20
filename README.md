@@ -12,7 +12,7 @@
 **Windows preview 0.9.5** · [Download for Windows x64](../../releases/tag/v0.9.5-win.1) · [What's new](CHANGELOG.md) · [Pizarra for Mac](https://github.com/aulafy/pizarra-app-mac)
 
 **Pizarra** analyses football match videos on your PC: it places players on the pitch, tracks the ball, measures
-possession, team shape and physical output, can read shirt numbers and prepares a PDF report for the coach.
+possession, team shape and physical output, and prepares a PDF report for the coach.
 **Everything stays on your computer**: videos are never uploaded and the app sends nothing unless you click a button
 to do so.
 
@@ -54,7 +54,7 @@ each analysis tells you its own):
   doesn't count; the app warns you and you can improve it by marking a few points in "Calibrate".
 - **The same player can be split into several segments** (8 to 18 with amateur cameras) when hidden or out of shot.
   With **"1-minute corrections"** (Players tab) you confirm who's who and the app joins those segments.
-- **Shirt numbers** are read only when clearly visible; uncertain ones show as "#6?".
+- **Shirt numbers** can be entered in Review identities. The Mac automatic reader requires MLX and is unavailable in this preview.
 - **The ball** is often lost (small, hidden or in the air): it's located in 35–45 % of frames and the rest is
   interpolated.
 - **Cameras that work worse:** very low, handheld, heavily zoomed, or grass where the lines can't be seen.

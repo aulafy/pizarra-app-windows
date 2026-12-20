@@ -8,6 +8,8 @@ from analytics import models_dl
 models_dl.install("analisis")
 if models_dl.JOB.get("error"):
     raise RuntimeError(models_dl.JOB["error"])
+from serve import models_status
+assert models_status()["ok"], models_status()
 from analytics.pipeline import Settings, load_models
 player, pitch, kw1, kw2, backend = load_models(Settings())
 assert backend=="torch"

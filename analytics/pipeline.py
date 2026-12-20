@@ -36,8 +36,12 @@ PLAYER_MODEL = next((p for p in (MODELS / "football-player-detection.pt", DATA /
 PITCH_MODEL = next((p for p in (MODELS / "football-pitch-detection.pt", DATA / "football-pitch-detection.pt") if p.exists()),
                    DATA / "football-pitch-detection.pt")
 SIGLIP_LOCAL = MODELS / "siglip-base-patch16-224"            # si está, el clasificador de equipos no descarga nada
+import sports.common.team as _team_mod  # noqa: E402
+from transformers import AutoImageProcessor  # noqa: E402
+
+# Only images are compared. The full processor also opens a text model, which fails on Windows when the folder has accents
+_team_mod.AutoProcessor = AutoImageProcessor
 if SIGLIP_LOCAL.exists():
-    import sports.common.team as _team_mod
     _team_mod.SIGLIP_MODEL_PATH = str(SIGLIP_LOCAL)
 
 BALL, GOALKEEPER, PLAYER, REFEREE = 0, 1, 2, 3

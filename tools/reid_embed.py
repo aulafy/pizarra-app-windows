@@ -19,7 +19,7 @@ p = argparse.ArgumentParser()
 p.add_argument("clip"); p.add_argument("--k", type=int, default=6); p.add_argument("--min-frames", type=int, default=6)
 a = p.parse_args()
 
-from transformers import AutoProcessor, SiglipVisionModel  # noqa: E402
+from transformers import AutoImageProcessor, SiglipVisionModel  # noqa: E402
 
 out = ROOT / "output" / a.clip
 dets = pd.read_csv(out / "detections.csv", usecols=["frame", "track_id", "cls", "x1", "y1", "x2", "y2"])
@@ -40,7 +40,7 @@ print(f"{picks['track_id'].nunique()} tramos · {len(picks)} recortes", flush=Tr
 
 dev = "mps" if torch.backends.mps.is_available() else "cpu"
 model = SiglipVisionModel.from_pretrained("google/siglip-base-patch16-224").to(dev).eval()
-proc = AutoProcessor.from_pretrained("google/siglip-base-patch16-224")
+proc = AutoImageProcessor.from_pretrained("google/siglip-base-patch16-224")
 cap = cv2.VideoCapture(str(ROOT / "uploads" / f"{a.clip}.mp4"))
 crops, owners, t0 = [], [], time.time()
 emb_sum, emb_n = {}, {}

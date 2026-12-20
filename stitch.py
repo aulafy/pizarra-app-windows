@@ -25,12 +25,12 @@ def signature_fn(video: str, dets: pd.DataFrame, n: int = 3):
     de arriba del jugador (como tests/eval_reid.py). El vídeo se lee en orden para no saltar miles de veces."""
     import cv2
     import torch
-    from transformers import AutoProcessor, SiglipVisionModel
+    from transformers import AutoImageProcessor, SiglipVisionModel
     from analytics.pipeline import SIGLIP_LOCAL
     name = str(SIGLIP_LOCAL) if SIGLIP_LOCAL.exists() else "google/siglip-base-patch16-224"
     dev = "mps" if torch.backends.mps.is_available() else "cpu"
     model = SiglipVisionModel.from_pretrained(name).to(dev).eval()
-    proc = AutoProcessor.from_pretrained(name)
+    proc = AutoImageProcessor.from_pretrained(name)
     by = {t: g.sort_values("frame") for t, g in dets.groupby("track_id")}
 
     def run(keys):

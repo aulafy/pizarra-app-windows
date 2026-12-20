@@ -23,11 +23,11 @@ def _model():
     with _LOCK:
         if _MODEL is None:
             import torch
-            from transformers import AutoProcessor, SiglipVisionModel
+            from transformers import AutoImageProcessor, SiglipVisionModel
             from analytics.pipeline import SIGLIP_LOCAL
             name = str(SIGLIP_LOCAL) if SIGLIP_LOCAL.exists() else "google/siglip-base-patch16-224"
             dev = "mps" if torch.backends.mps.is_available() else "cpu"
-            _MODEL = (SiglipVisionModel.from_pretrained(name).to(dev).eval(), AutoProcessor.from_pretrained(name), dev)
+            _MODEL = (SiglipVisionModel.from_pretrained(name).to(dev).eval(), AutoImageProcessor.from_pretrained(name), dev)
     return _MODEL
 
 

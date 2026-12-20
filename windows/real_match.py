@@ -1,6 +1,6 @@
 """End-to-end check of the packaged app with a real clip, the way a coach would use it.
 
-Usage: python windows/real_match.py Pizarra-Windows-x64.zip clip.mp4 "C:/Users/Public/José Coach/Análisis fútbol/Pizarra"
+Usage: python windows/real_match.py Pizarra-Windows-x64.zip clip.mp4 "C:/Users/Public/José Coach/Análisis fútbol/Pizarra" [seconds]
 Standard library only: it runs outside the app. The clip stays on the machine.
 """
 import http.client
@@ -96,6 +96,14 @@ def main():
     version = wait("first launch", 1500, started)
     check("first launch installs and opens", version["version"], version["version"])
 
+    if len(sys.argv) > 4:      # shorter clip for PCs without a graphics card, cut with the app's own ffmpeg
+        py = home / ".venv" / "Scripts" / "python.exe"
+        ff = subprocess.run([str(py), "-c", "import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())"], capture_output=True,
+                            text=True, encoding="utf-8", env=dict(env, PYTHONUTF8="1"), check=True).stdout.strip()
+        short = home.parent / "clip corto.mp4"
+        subprocess.run([ff, "-v", "error", "-y", "-i", str(clip), "-t", sys.argv[4], "-c:v", "libx264", "-crf", "18", "-an",
+                        str(short)], check=True)
+        clip = short
     status, _ = call("POST", "/api/models/download/analisis", {})
     check("model download starts", status in (200, 202), status)
     models = wait("models", 1200, lambda: (lambda m: m if m["ok"] else None)(get("/api/models")))
@@ -121,6 +129,8 @@ def main():
     else:
         d = get(f"/data/{mid}.json")
         placed = sum(len(b) for b in d["boxes"])
+        frames = len(d["boxes"])
+        print(f"        {took / max(1, frames / d['meta']['fps']):.0f} s of analysis per second of video", flush=True)
         check("players tracked", len(d["tracks"]) >= 15 and placed > 1000, f"{len(d['tracks'])} tracks, {placed} boxes")
         check("pitch recognised", (d["meta"].get("homography_coverage") or d["meta"].get("homography") or 1) and d["homs"],
               d["meta"].get("calibration") and str(d["meta"]["calibration"])[:120])

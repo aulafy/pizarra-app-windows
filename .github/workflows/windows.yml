@@ -85,7 +85,7 @@ jobs:
           }
           if (Test-Path C:/Windows/System32/msvcp140.dll) { throw "Runtime still present" }
       - name: Install, analyse and manage a real match
-        run: python windows/real_match.py Pizarra-Windows-x64.zip clip.mp4 "C:/Users/Public/José Coach/Análisis fútbol/Pizarra"
+        run: python windows/real_match.py Pizarra-Windows-x64.zip clip.mp4 "C:/Users/Public/José Coach/Análisis fútbol/Pizarra" 8
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,5 +1,18 @@
 # What's new
 
+## 0.11.0-win.1
+
+**Pizarra is under continuous development.** This unsigned preview brings the Windows app up to date with the latest Pizarra.
+
+- **Match library:** upload a match recorded in several files, see the time left, cancel an analysis, and keep the previous results if a new analysis fails. Pizarra warns you before you run out of disk space.
+- **Your corrections are safer:** one shared notebook for passes, player notes and team plans, with a daily backup on your PC and automatic recovery.
+- **New pages:** review teams, follow the season, and check passes one by one against the video.
+- **Guided calibration,** highlight videos, and one-file match export to open a match on another computer.
+- **Clearer figures:** possession and player data say how much of the video they cover.
+- **Windows fixes:** folders with accents or other non-English characters, PCs without the Visual C++ runtime, opening Pizarra twice, a busy local port, the PC going to sleep during a long analysis, files held by other programs, PDF reports on slow drives, and questions about a match.
+
+Download Pizarra-Windows-x64.zip and extract it to a new folder. Back up your library first. Open Pizarra.exe and download the models. GPU speed and a complete 90-minute match on a Windows 11 PC have not been verified yet.
+
 ## 0.10.0-win.2
 
 - Improve contrast for shirt suggestions, team selection and coach notes. Use Check frame under Review identities to inspect a number before adding it.

@@ -17,3 +17,6 @@ av
 beautifulsoup4
 psutil
 rapidocr-onnxruntime==1.4.4
+pillow
+matplotlib
+msvc-runtime; sys_platform == "win32"

@@ -32,6 +32,8 @@ jobs:
         run: ./windows/install.ps1
       - name: Local HTTP and video check
         run: .venv/Scripts/python.exe windows/smoke.py
+      - name: App rules and interface tests
+        run: .venv/Scripts/python.exe tests/pasar.py
       - name: Windows CPU inference
         run: .venv/Scripts/python.exe windows/inference.py
       - name: Package

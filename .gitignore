@@ -1,25 +1,52 @@
-.venv*/
+# Entorno y cachés
+.venv/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Vídeos, descargas y resultados (grandes y regenerables)
+descargas/
 uploads/
 output/
-descargas/
-external/
-third_party/
-runs/
-web/data/*
-!web/data/matches.json
-web/dataset/
+copias/
 *.mp4
 *.mov
-*.m4a
-*.wav
-models/
-*.mlpackage
-*.pt
-*.safetensors
-dist/
-sports/
+*.mkv
+
+# Modelos y dependencias clonadas (ver SETUP.md para reinstalarlas)
 models_coreml/
-*.dmg
+sports/
+third_party/
+*.pt
+*.mlpackage/
+
+# Datos generados de la web; se conservan las fichas de partidos y las etiquetas del dataset
+web/data/*
+!web/data/matches.json
+web/dataset/images/
+
+# Secretos
+.env
+*.token
+kaggle.json
+
+# Datos abiertos descargados (CC0; se vuelven a bajar con las URLs de analytics/forecast.py)
+datos_abiertos/
+
+# Noticias leídas y bajas extraídas (datos locales del usuario)
+datos_noticias/
+
+# Vista en directo (imágenes temporales)
+web/data/*_live.*
+.venv-tts/
+external/
+datasets/
+runs/
+.venv-vlm/
+models/
+dist/
+
+# recortes de jugadores (menores): nunca al repo
+dataset/equipos/
+cola_resultados/
+tools/cola/trabajos/

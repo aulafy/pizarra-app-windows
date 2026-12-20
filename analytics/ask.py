@@ -16,7 +16,6 @@ import json
 import re
 import unicodedata
 
-from . import news
 
 FUENTES = {
     "fases": {"transicion_ofensiva": "transiciones ofensivas (contraataques tras recuperar)",
@@ -188,9 +187,8 @@ def translate(q: str, teams: dict, our: str = "A", llm=None) -> dict:
     f, used = None, "palabras clave"
     if "tipos" not in rules:                       # solo se pregunta a la IA el tipo de jugada si no está claro
         try:
-            llm = llm or news.pick_llm(log=lambda *_: None)
-            f = validate(llm.json(prompt))
-            used = getattr(llm, "model", "ia") + " + reglas"
+            f = validate(llm.json(prompt)) if llm else None
+            used = getattr(llm, "model", "ia") + " + reglas" if llm else used
         except Exception:  # noqa: BLE001
             f = None
     if f is None:

@@ -19,4 +19,5 @@ psutil
 rapidocr-onnxruntime==1.4.4
 pillow
 matplotlib
+truststore>=0.10
 msvc-runtime; sys_platform == "win32"

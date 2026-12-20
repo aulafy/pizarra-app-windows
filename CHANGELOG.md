@@ -9,7 +9,7 @@
 - **New pages:** review teams, follow the season, and check passes one by one against the video.
 - **Guided calibration,** highlight videos, and one-file match export to open a match on another computer.
 - **Clearer figures:** possession and player data say how much of the video they cover.
-- **Windows fixes:** folders with accents or other non-English characters, PCs without the Visual C++ runtime, libraries renewed when you update, opening Pizarra twice, a busy local port, the PC going to sleep during a long analysis, files held by other programs, PDF reports on slow drives, and questions about a match.
+- **Windows fixes:** folders with accents or other non-English characters, PCs without the Visual C++ runtime, libraries renewed when you update, model downloads that resume after a dropped connection or a new PC’s missing certificates, opening Pizarra twice, a busy local port, the PC going to sleep during a long analysis, files held by other programs, PDF reports on slow drives, and questions about a match.
 
 Download Pizarra-Windows-x64.zip and extract it to a new folder. Back up your library first. Open Pizarra.exe and download the models. Without an NVIDIA card, analyse short clips only: on a 4-core test PC, each second of video took more than 5 minutes. GPU speed and a complete 90-minute match on a Windows 11 PC have not been verified yet.
 

@@ -236,9 +236,20 @@ def _unicode_images() -> None:
     cv2.imread, cv2.imwrite = imread, imwrite
 
 
+def _windows_certificates() -> None:
+    """A new Windows adds root certificates only when a program asks Windows for them, so Python's own copy can miss the
+    one that signs the model downloads. truststore checks each site with Windows itself, as Edge does."""
+    try:
+        import truststore
+        truststore.inject_into_ssl()
+    except Exception:  # noqa: BLE001  without it, downloads still work on PCs that already have the certificate
+        pass
+
+
 def setup() -> None:
     if not WINDOWS or getattr(os.replace, "patient", False):
         return
+    _windows_certificates()
     for name in ("replace", "rename"):
         setattr(os, name, _patient(getattr(os, name)))
     _unicode_images()

@@ -1213,7 +1213,10 @@ class Handler(SimpleHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(body)
                 return
-            return self._json(m)
+            if len(parts) > 3:                            # ruta desconocida bajo un partido: no la ficha del partido
+                return self._err(404, "No encontrado")
+            # ¿hay narración? así la página no la pide a ciegas (un 404 en la consola por cada partido sin ella)
+            return self._json(dict(m, commentary=(DATA / f"{m['id']}_commentary_en.json").exists()))
         return super().do_GET()
 
     def _put(self):

@@ -461,6 +461,11 @@ function teamPace(dist, hi, sprints, vsecs) {
   return why ? { mpm: null, hi90: null, spr90: null, paceWhy: why }
     : { mpm, hi90: (hi / vsecs) * 5400, spr90: (sprints / vsecs) * 5400, paceWhy: null };
 }
+/** Un jugador sin m/min: le falta un minuto de velocidad bien medida (MIN_PLAYER_SPEED_S). */
+const MPM_WHY = "Hace falta al menos 1 minuto de velocidad bien medida";
+/** Por qué no se dan los metros por minuto, la alta intensidad y los sprints de un equipo (null si se dan). */
+const paceWhyNote = (why) => why === "pocos" ? "sin 10 minutos-jugador de velocidad medida"
+  : why === "inverosimil" ? "la velocidad medida no es creíble (el campo resbala)" : null;
 // Con tan poco tiempo, «0,08 km» no es la distancia del equipo: es que no se ha podido medir.
 const teamKm = (t) => (t.paceWhy === "pocos" ? null : t.dist / 1000);
 // La posesión se reparte solo sobre el tiempo con dueño conocido: siempre se dice cuánto es
@@ -489,6 +494,10 @@ const styleNote = (share, doubtful) => styleShown(share, doubtful)
   ? `Dominio territorial, entradas, presión y tipos de pase: ${possessionNote(share)}, el que tiene balón asignado.`
   : doubtful ? "No se enseñan el dominio territorial, las entradas, la presión ni los tipos de pase: las equipaciones se distinguen mal."
     : `No se enseñan el dominio territorial, las entradas, la presión ni los tipos de pase: solo se sabe quién tiene el balón el ${fmt(100 * share)} % del tiempo, y hace falta la mitad.`;
+
+/** Sobre qué parte del tramo salen la anchura y la profundidad de cada equipo (M-07). */
+const shapeNote = (nameA, shareA, nameB, shareB) =>
+  `Anchura y profundidad sobre el ${fmt(100 * shareA)} % del tiempo (${nameA}) y el ${fmt(100 * shareB)} % (${nameB}). Solo cuentan los jugadores a la vista.`;
 
 /** Fila «Espacio» de las comparativas y su explicación; null si no se puede calcular (espacio.js). */
 function spaceRow(d, match, fa, fb) {

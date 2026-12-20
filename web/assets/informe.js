@@ -103,9 +103,11 @@ function renderKpis() {
   // sobre qué parte del vídeo sale cada cifra: la forma cuenta solo a los jugadores que enseña la cámara
   const nota = (l) => (/^(Posesión|Pases|Pérdidas)/.test(l) ? possessionNote(s.poss.share)
     : /^(Anchura|Profundidad)/.test(l) ? `${possessionNote(me.shapeShare)}, jugadores a la vista` : "");
+  // sin cifra de ritmo, se dice por qué (W-04: ningún hueco sin explicar)
+  const vacio = (l, t = me) => (/^(Metros por minuto|Alta int|Sprints)/.test(l) ? paceWhyNote(t.paceWhy) : null);
   $("kpis").innerHTML = items.map(([l, a, b, d, u]) => `<div class="kpi"><div class="l">${l}</div>
-    <div class="v">${fmt(a, d)}${a != null && u ? ` <small>${u}</small>` : ""}</div>
-    <div class="vs">Rival: ${fmt(b, d)}${b != null && u ? ` ${u}` : ""}${a != null && nota(l) ? ` · ${nota(l)}` : ""}</div></div>`).join("");
+    <div class="v">${fmt(a, d)}${a != null && u ? ` <small>${u}</small>` : ""}</div>${a == null && vacio(l) ? `<div class="vs">${vacio(l)}</div>` : ""}
+    <div class="vs">Rival: ${fmt(b, d)}${b != null && u ? ` ${u}` : ""}${a != null && nota(l) ? ` · ${nota(l)}` : ""}${b == null && a != null && vacio(l, op) ? ` (${(window.t || String)(vacio(l, op))})` : ""}</div></div>`).join("");
 }
 
 function renderCompare() {

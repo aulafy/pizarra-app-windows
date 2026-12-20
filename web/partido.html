@@ -185,7 +185,7 @@
             <span class="team-dot" id="pDot"></span>
             <h2 id="pName">—</h2>
             <form id="renameForm" class="rename" hidden>
-              <input class="input" id="renameInput" maxlength="40" list="rosterList" autocomplete="off" placeholder="Dorsal o nombre (ej.: 9 · Javi)">
+              <input class="input" id="renameInput" aria-label="Dorsal o nombre del jugador" maxlength="40" list="rosterList" autocomplete="off" placeholder="Dorsal o nombre (ej.: 9 · Javi)">
               <datalist id="rosterList"></datalist>
               <button class="btn sm primary" type="submit">Guardar</button>
               <button class="btn sm ghost" type="button" id="renameCancel">Cancelar</button>
@@ -309,6 +309,8 @@
             </div>
           </details>
           <div class="compare" id="compare"></div>
+          <p class="small muted" id="shapeNote" style="margin-top:8px" hidden></p>
+          <p class="small muted" id="paceNote" style="margin-top:8px" hidden></p>
           <p class="small muted" id="spaceNote" style="margin-top:8px" hidden></p>
           <p class="small muted" id="styleNote" style="margin-top:8px" hidden></p>
           <p class="small muted" style="margin-top:8px">Tiros: los que llegan a la línea de fondo. Los bloqueados o despejados antes todavía no se cuentan; gol = tiro entre los postes seguido de saque de centro<span id="goalSrcNote"></span>.</p>

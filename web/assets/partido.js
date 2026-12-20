@@ -1393,7 +1393,7 @@ function drawPlayer() {
   const cells = [
     ["Ahora", st && st.now != null ? fmt(st.now, 1) : "—", "km/h", true],
     ["Distancia", st ? fmt(st.dist) : "—", "m"],
-    ["Por minuto", st ? fmt(st.mpm) : "—", "m"],
+    ["Por minuto", st && st.mpm != null ? fmt(st.mpm) : st ? `<span title="${MPM_WHY}">—</span>` : "—", "m"],
     ["Alta int.", st ? fmt(st.hiDist) : "—", "m"],
     ["Sprints", st ? fmt(st.sprints) : "—", ""],
     ["Vel. máxima", st && st.top != null ? fmt(st.top, 1) : "—", "km/h"],
@@ -1402,7 +1402,7 @@ function drawPlayer() {
   ];
   const tag = betaTag("player", d.meta);
   $("pStats").innerHTML = cells.map(([l, v, u, live]) =>
-    `<div class="stat"><div class="l">${l}${l === "Toques" ? "" : tag}</div><div class="v${live ? " live" : ""}">${v}${v !== "—" && u ? `<small>${u}</small>` : ""}</div></div>`).join("");
+    `<div class="stat"><div class="l">${l}${l === "Toques" ? "" : tag}</div><div class="v${live ? " live" : ""}">${v}${v !== "—" && !v.endsWith("—</span>") && u ? `<small>${u}</small>` : ""}</div></div>`).join("");
   const th = d.thresholds;
   $("speedNote").textContent = `· ${fmt(st ? st.secs / 60 : 0, 1)} min rastreado · discontinua: alta int. ${fmt(th.high_intensity_kmh, 1)}, sprint ${fmt(th.sprint_kmh, 1)} km/h`;
   drawSpeedChart(t);
@@ -1491,7 +1491,8 @@ function teamTotals(team, fa, fb) {
   const avg = (k) => (shapes.length ? shapes.reduce((a, s) => a + s[k], 0) / shapes.length : null);
   return { dist, hi, spr, ...teamPace(dist, hi, spr, vsecs),   // por jugador y 90' medidos (common.js)
     passes: ev.filter((e) => e.type === "pass").length,
-    turn: ev.filter((e) => e.type === "turnover").length, ...formaConBase(avg(0), avg(1), shapes.length / Math.max(1, fb - fa + 1)), tracked };
+    turn: ev.filter((e) => e.type === "turnover").length, ...formaConBase(avg(0), avg(1), shapes.length / Math.max(1, fb - fa + 1)), tracked,
+    shapeShare: shapes.length / Math.max(1, fb - fa + 1) };
 }
 
 function possessionStats(fa, fb) {
@@ -1567,6 +1568,14 @@ function drawOverview() {
   state.espacio = { clave, v: esp };
   if (esp) rows.push(["Espacio", esp.A, esp.B, 0, " %"]);
   $("spaceNote").hidden = !esp; $("spaceNote").textContent = esp?.note || "";
+  // como en el informe: la forma sale solo de los fotogramas con ≥ 3 jugadores de campo a la vista
+  const forma = ta.width != null || tb.width != null;
+  $("shapeNote").hidden = !forma;
+  $("shapeNote").textContent = forma ? shapeNote(teamName("A"), ta.shapeShare, teamName("B"), tb.shapeShare) : "";
+  // ritmo vacío: por qué (common.js: paceWhyNote)
+  const ritmo = [["A", ta], ["B", tb]].filter(([, x]) => x.paceWhy).map(([k, x]) => `${teamName(k)}: ${(window.t || String)(paceWhyNote(x.paceWhy))}`);   // el nombre no se traduce
+  $("paceNote").hidden = !ritmo.length;
+  $("paceNote").textContent = ritmo.length ? `Sin metros por minuto, alta intensidad ni sprints. ${ritmo.join(" · ")}.` : "";
   // estilo de juego (partido completo): solo con datos de posición, no con pases/pérdidas aún ruidosos
   const TS = state.data.team_style || {}, RL = state.data.roles || {};
   const whole = fa <= 1 && fb >= (state.data.meta?.frames || 0) - 2;
@@ -1754,7 +1763,7 @@ function drawPlayersTable() {
   $("playersTable").querySelector("tbody").innerHTML = rows.map((r) => `
     <tr data-i="${r.i}" tabindex="0" data-pulsa aria-selected="${r.i === state.selected}" class="${r.i === state.selected ? "sel" : ""} ${r.s ? "" : "off"}">
       <td><span class="team-dot" style="display:inline-block;margin-right:6px;background:${colorOf(r.t)}"></span>${esc(r.label)}${pistaEnRevision(r.t,state.match?.players)?' <span class="small muted">· Identidad por revisar</span>':""}${r.s && r.secs ? `<span class="small muted" title="Tiempo con posición medida: las cifras de la fila cuentan solo ese tiempo"> · ${Math.max(1, Math.round(r.secs / 60))} min medidos</span>` : ""}</td>
-      <td>${r.s ? fmt(r.distance) : "—"}</td><td>${r.s && r.mpm >= 0 ? fmt(r.mpm) : "—"}</td>
+      <td>${r.s ? fmt(r.distance) : "—"}</td><td>${r.s && r.mpm >= 0 ? fmt(r.mpm) : r.s ? `<span title="${MPM_WHY}">—</span>` : "—"}</td>
       <td>${r.s ? fmt(r.hi) : "—"}</td><td>${r.s && r.top >= 0 ? fmt(r.top, 1) : "—"}</td>
       <td>${r.s && r.attempts ? `${r.passes}/${r.attempts}` : "—"}</td>
     </tr>`).join("") || `<tr><td colspan="6" class="table-empty">No hay jugadores disponibles para este partido.</td></tr>`;
@@ -1816,7 +1825,10 @@ function drawMoments() {
     list = Object.values(byType).flat().sort((a, b) => a.t - b.t);
   }
   const more = full.length - list.length;
-  $("momList").innerHTML = (list.length ? `${more > 0 ? `<p class="small muted mom-more">Mostrando los ${list.length} más claros (hasta ${LIMIT} por tipo). <button class="btn sm ghost" id="momAll">Ver los ${full.length}</button></p>` : ""}` + list.map((m) => {
+  // M-10: cuántos ha revisado; sus votos son la única medida de si estos avisos sirven
+  const revisados = all.filter((m) => fb[m.id] === "ok" || fb[m.id] === "ko").length;
+  const aviso = all.length ? `<p class="small muted mom-votos">Revisados ${revisados} de ${all.length}. Marca cada momento como correcto o descártalo: así se sabe qué avisos sirven.</p>` : "";
+  $("momList").innerHTML = aviso + (list.length ? `${more > 0 ? `<p class="small muted mom-more">Mostrando los ${list.length} más claros (hasta ${LIMIT} por tipo). <button class="btn sm ghost" id="momAll">Ver los ${full.length}</button></p>` : ""}` + list.map((m) => {
     const f = fb[m.id];
     return `<div tabindex="0" data-pulsa class="moment ${state.mom.active === m.id ? "active" : ""} ${f === "ko" ? "dismissed" : ""}" data-mid="${esc(m.id)}">
       <span class="t" title="vídeo ${mmss(m.t)}">${clockOr(state.data?.meta, m.t)}</span>
@@ -2142,6 +2154,7 @@ const frameFromTime = (t) => Math.max(0, Math.min(state.n - 1, Math.floor(t * st
 
 // ---------- narración automática (inglés): pista de audio aparte, sincronizada con el vídeo ----------
 async function setupVoice() {
+  if (state.match?.commentary === false) return;                              // el servidor sabe si hay narración
   const base = `data/${encodeURIComponent(state.id)}_commentary_en`;
   try { state.voice = await api(`${base}.json`); } catch { return; }          // partido sin narración: no hay botón
   const audio = new Audio(`${base}.m4a`); audio.preload = "none";

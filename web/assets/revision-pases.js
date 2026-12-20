@@ -92,15 +92,15 @@ function setupPassReview(state, main, nameAt, mmss, saved = {}, onVotes = () => 
   get("prSlow").onclick = () => replay(.5);
   get("prPlay").onclick = () => replay(1);
   get("prSave").onclick = () => {
-    const lines = [(window.t || ((s) => s))("frame,salida_s,origen,destino,muestras_salida,muestras_recepcion,valoracion")];
-    const cell = v => '"' + String(v ?? "").replace(/^[=+@-]/, "'$&").replaceAll('"','""') + '"';
+    // como el resto de exportaciones: «;» y coma decimal en español, para que Excel lo abra en columnas (coach.js)
+    const rows = [(window.t || ((s) => s))("frame,salida_s,origen,destino,muestras_salida,muestras_recepcion,valoracion").split(",")];
     for (const item of all) {
       const {e,a,b} = item;
-      lines.push([e.frame,e.release_s,state.data.tracks[e.src]?.label,state.data.tracks[e.dst]?.label,
-        a,b,votes[vote(item)].textContent].map(cell).join(","));
+      rows.push([e.frame,e.release_s,state.data.tracks[e.src]?.label,state.data.tracks[e.dst]?.label,
+        a,b,votes[vote(item)].textContent]);
     }
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob(["\ufeff"+lines.join("\r\n")], {type:"text/csv;charset=utf-8"}));
+    link.href = URL.createObjectURL(new Blob([Coach.csv(rows)], {type:"text/csv;charset=utf-8"}));
     link.download = "pases-"+state.id+".csv";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href),3000);

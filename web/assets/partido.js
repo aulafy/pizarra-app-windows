@@ -1495,6 +1495,51 @@ function teamTotals(team, fa, fb) {
     shapeShare: shapes.length / Math.max(1, fb - fa + 1) };
 }
 
+// ---------- comparar dos tramos (Resumen): «¿funcionó el cambio del descanso?» ----------
+// Mismas cuentas que el resumen (teamTotals, possessionStats) en dos ventanas elegidas en minutos.
+// Solo calcula al abrir el desplegable o cambiar un minuto: en un partido de 90' no frena el vídeo.
+function setupTramos() {
+  const box = $("tramosBox"); if (!box) return;
+  const min = Math.max(1, Math.round(state.n / state.fps / 60)), mid = Math.round(min / 2);
+  [["t1a", 0], ["t1b", mid], ["t2a", mid], ["t2b", min]].forEach(([id, v]) => { $(id).value = v; $(id).max = min; });
+  const our = state.match?.our; if (our === "A" || our === "B") $("tramosTeam").value = our;
+  const go = () => { if (box.open) drawTramos(); };
+  box.addEventListener("toggle", go);
+  ["tramosTeam", "t1a", "t1b", "t2a", "t2b"].forEach((id) => $(id).addEventListener("input", go));
+}
+
+function tramoStats(k, ma, mb) {
+  const fps = state.fps, fa = Math.max(0, Math.round(Math.min(ma, mb) * 60 * fps)), fb = Math.min(state.n - 1, Math.round(Math.max(ma, mb) * 60 * fps) - 1);
+  if (!(fb > fa)) return null;
+  const t = teamTotals(k, fa, fb), ps = possessionStats(fa, fb), parte = ps.assigned / ps.frames;
+  return { fa, fb, poss: ps.pct == null ? null : (k === "A" ? ps.pct : 100 - ps.pct), parte,
+    passes: passCount(t.passes, parte), turn: passCount(t.turn, parte), width: t.width, depth: t.depth, mpm: t.mpm, vista: t.shapeShare };
+}
+
+function drawTramos() {
+  const k = $("tramosTeam").value, num = (id) => Number($(id).value) || 0;
+  const a = tramoStats(k, num("t1a"), num("t1b")), b = tramoStats(k, num("t2a"), num("t2b"));
+  const cell = (v, d, u = "") => (v == null || !Number.isFinite(v) ? "—" : `${fmt(v, d)}${u}`);
+  const diff = (x, y, d, u = "") => (x == null || y == null || !Number.isFinite(x) || !Number.isFinite(y) ? "—" : `${y - x > 0 ? "+" : ""}${fmt(y - x, d)}${u}`);
+  $("t1h").textContent = a ? `${mmss(Math.round(a.fa / state.fps))}–${mmss(Math.round((a.fb + 1) / state.fps))}` : "Tramo 1";
+  $("t2h").textContent = b ? `${mmss(Math.round(b.fa / state.fps))}–${mmss(Math.round((b.fb + 1) / state.fps))}` : "Tramo 2";
+  const rows = [["Posesión", "poss", 0, " %"], ["Pases", "passes", 0, ""], ["Pérdidas", "turn", 0, ""], ["Anchura", "width", 1, " m"],
+    ["Profundidad", "depth", 1, " m"], ["Media m/min", "mpm", 0, ""], ["Tiempo con dueño del balón", "parte", 0, " %", 100], ["Tiempo con la forma medida", "vista", 0, " %", 100]];
+  $("tramosRows").innerHTML = rows.map(([name, key, d, u, mul = 1]) => {
+    const r = (v) => (v == null || !Number.isFinite(v) ? null : Math.round(v * mul * 10 ** d) / 10 ** d);   // la resta cuadra con lo que se ve
+    const x = r(a?.[key]), y = r(b?.[key]);
+    return `<tr><td>${name}</td><td class="mono">${cell(x, d, u)}</td><td class="mono">${cell(y, d, u)}</td><td class="mono">${diff(x, y, d, u)}</td></tr>`;
+  }).join("");
+  const notas = [], tt = window.t || String;   // cada frase por separado: así se traducen
+  if (!a || !b) notas.push(tt("Elige en cada tramo un minuto de inicio menor que el de fin."));
+  else {
+    const lo = Math.min(a.parte, b.parte), hi = Math.max(a.parte, b.parte);
+    if (hi > 0 && lo < hi / 2) notas.push(tt(`Un tramo tiene mucha menos información de quién lleva el balón (${fmt(100 * lo)} % frente a ${fmt(100 * hi)} %): compara con cuidado.`));
+    notas.push(tt("La diferencia no prueba que la causa sea el cambio: revisa las jugadas en el vídeo."));
+  }
+  $("tramosNote").textContent = notas.join(" ");
+}
+
 function possessionStats(fa, fb) {
   fa = Math.ceil(fa);
   const d = state.data; let pa = 0, pb = 0;
@@ -2569,6 +2614,7 @@ function bindUI() {
   drawExportMeta();
   setupMoments();
   setupVoice();
+  setupTramos();
   renderAll(true);
   // enlace directo desde el informe («(?)»): ?j=<etiqueta> selecciona ese jugador y salta a su primera aparición
   const j = qs("j");

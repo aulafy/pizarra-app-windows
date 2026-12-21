@@ -313,6 +313,16 @@
           <p class="small muted" id="paceNote" style="margin-top:8px" hidden></p>
           <p class="small muted" id="spaceNote" style="margin-top:8px" hidden></p>
           <p class="small muted" id="styleNote" style="margin-top:8px" hidden></p>
+          <details class="tramos" id="tramosBox" style="margin:14px 0">
+            <summary style="cursor:pointer"><b>Comparar dos tramos</b> <span class="small muted">· ¿funcionó el cambio?</span></summary>
+            <div class="tramos-form small">
+              <label>Equipo <select class="select" id="tramosTeam" aria-label="Equipo que se compara"><option value="A" class="tname-a">A</option><option value="B" class="tname-b">B</option></select></label>
+              <span>Tramo 1: <input class="input mono" id="t1a" type="number" min="0" step="1" aria-label="Tramo 1, desde el minuto"> – <input class="input mono" id="t1b" type="number" min="0" step="1" aria-label="Tramo 1, hasta el minuto"> min</span>
+              <span>Tramo 2: <input class="input mono" id="t2a" type="number" min="0" step="1" aria-label="Tramo 2, desde el minuto"> – <input class="input mono" id="t2b" type="number" min="0" step="1" aria-label="Tramo 2, hasta el minuto"> min</span>
+            </div>
+            <table class="tramos-tab small"><thead><tr><th></th><th id="t1h">Tramo 1</th><th id="t2h">Tramo 2</th><th>Cambio</th></tr></thead><tbody id="tramosRows"></tbody></table>
+            <p class="small muted" id="tramosNote"></p>
+          </details>
           <p class="small muted" style="margin-top:8px">Tiros: los que llegan a la línea de fondo. Los bloqueados o despejados antes todavía no se cuentan; gol = tiro entre los postes seguido de saque de centro<span id="goalSrcNote"></span>.</p>
         </div>
 

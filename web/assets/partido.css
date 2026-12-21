@@ -380,3 +380,11 @@
   padding: 6px 8px;
 }
 #idReview select { max-width: min(100%, 32ch); }
+
+/* Comparar dos tramos (pestaña Resumen) */
+.tramos-form { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin:10px 0; }
+.tramos-form .input { width:64px; height:30px; padding:0 6px; display:inline-block; }
+.tramos-form .select { width:auto; height:30px; display:inline-block; margin-left:4px; }
+.tramos-tab { width:100%; border-collapse:collapse; }
+.tramos-tab th, .tramos-tab td { padding:4px 6px; text-align:right; border-bottom:1px solid var(--line); }
+.tramos-tab th:first-child, .tramos-tab td:first-child { text-align:left; }

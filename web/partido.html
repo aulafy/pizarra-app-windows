@@ -501,6 +501,11 @@
       <div class="pr-row"><button id="prPrev">Anterior</button><strong id="prLabel"></strong><button id="prNext">Siguiente</button>
         <button id="prSlow">Repetir × 0,5</button><button id="prPlay">Repetir × 1</button></div>
       <p class="small" id="prInfo"></p>
+      <div class="pr-opciones" id="prOpciones" hidden>
+        <svg id="prCampo" viewBox="-2 -2 109 72" role="img" aria-labelledby="prOpcTexto"></svg>
+        <div><p class="small" id="prOpcTexto"></p>
+          <p class="small muted">Opciones de pase · experimental. Probabilidad de que llegue según dónde estaban los jugadores a la vista al soltar el balón (física de intercepción calibrada con 391 pases y pérdidas de 7 partidos amateur). El valor ordena las zonas por cercanía y ángulo a la portería: no es un modelo entrenado. Atacando hacia la derecha; en rojo, los rivales a la vista.</p></div>
+      </div>
       <div class="pr-row" id="prVotes"><button>Pendiente</button><button>Pase correcto</button><button>Otra acción</button><button>Jugador erróneo</button><button>No se distingue</button></div>
     </div>
     <p id="prEmpty" hidden>Sin pases en este filtro.</p>

@@ -1575,7 +1575,7 @@ function drawOverview() {
   // ritmo vacío: por qué (common.js: paceWhyNote)
   const ritmo = [["A", ta], ["B", tb]].filter(([, x]) => x.paceWhy).map(([k, x]) => `${teamName(k)}: ${(window.t || String)(paceWhyNote(x.paceWhy))}`);   // el nombre no se traduce
   $("paceNote").hidden = !ritmo.length;
-  $("paceNote").textContent = ritmo.length ? `Sin metros por minuto, alta intensidad ni sprints. ${ritmo.join(" · ")}.` : "";
+  $("paceNote").textContent = ritmo.length ? `${(window.t || String)("Sin metros por minuto, alta intensidad ni sprints.")} ${ritmo.join(" · ")}.` : "";   // cada pieza traducida: el conjunto no está en el diccionario
   // estilo de juego (partido completo): solo con datos de posición, no con pases/pérdidas aún ruidosos
   const TS = state.data.team_style || {}, RL = state.data.roles || {};
   const whole = fa <= 1 && fb >= (state.data.meta?.frames || 0) - 2;

@@ -512,10 +512,55 @@ function renderRoles() {
 function renderTeamPart() {
   $("notebook").href="evolucion.html?id="+encodeURIComponent(R.id)+"&team="+R.team;
   const k = R.team;
-  renderMoments();
+  renderMoments(); renderEjecutivo();
   $("netTeam").textContent = T(k).name; $("tableTeam").textContent = T(k).name;
   document.querySelectorAll("#teamSeg .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.team === k));
   renderKpis(); renderNetwork(); renderHighlights(); renderRoles(); renderTable();
+}
+
+// ---------- para el primer entrenador: lo que escribe el analista, jugadas clave y plan del Cuaderno ----------
+// Pizarra no redacta conclusiones tácticas: los campos son del analista y se guardan en el libro del Cuaderno
+// (partido|equipo, como los planes de evolucion.js). Lo vacío no se imprime.
+const EJ = { conclusiones: 3, mantener: 2, corregir: 2 };
+function ejLibro() {
+  const db = R.cuaderno || { books: {} }; db.books ||= {};
+  const key = `${R.id}|${R.team}`;
+  const b = db.books[key] ||= { manual: [], reviews: {}, plans: {}, group: "", date: R.match.date?.slice(0, 10) || "" };
+  return { key, b };
+}
+function renderEjecutivo() {
+  const { key, b } = ejLibro(), ej = b.ejecutivo ||= {};
+  $("ejTeam").textContent = T(R.team).name;
+  let t;
+  // los campos solo se rehacen al cambiar de equipo: la página se repinta al cambiar de tamaño y no debe borrar lo que se escribe
+  if (R.ejKey !== key) for (const [g, n] of Object.entries(EJ)) {
+    const col = document.querySelector(`.ej-col[data-g="${g}"]`);
+    [...col.children].filter((e) => e.tagName !== "H3").forEach((e) => e.remove());
+    const vals = ej[g] ||= [];
+    for (let i = 0; i < n; i++) {
+      const ta = document.createElement("textarea"), pr = document.createElement("p");
+      ta.className = "input"; ta.rows = 2; ta.maxLength = 220; ta.value = vals[i] || "";
+      ta.setAttribute("aria-label", `${(window.t || String)({ conclusiones: "Conclusiones", mantener: "Mantener", corregir: "A corregir" }[g])} ${i + 1}`);
+      pr.className = "ej-print"; pr.textContent = ta.value.trim();
+      ta.oninput = () => {
+        vals[i] = ta.value; pr.textContent = ta.value.trim();
+        clearTimeout(t); t = setTimeout(() => Notas.guardar({ books: { [key]: b } }), 600);
+      };
+      col.append(ta, pr);
+    }
+  }
+  R.ejKey = key;
+  const fb = R.match.feedback || {};
+  const ms = (R.data.moments || []).filter((m) => m.team === R.team && fb[m.id] !== "ko");
+  const top = ms.slice().sort((x, y) => (fb[y.id] === "ok") - (fb[x.id] === "ok") || (y.kind === "fallo") - (x.kind === "fallo") || y.score - x.score)
+    .slice(0, 5).sort((x, y) => x.t - y.t);
+  $("ejJugadas").innerHTML = top.length ? top.map((m) => `<div class="ej-row"><a class="t" href="partido.html?id=${encodeURIComponent(R.id)}&t=${Math.max(0, Math.floor(m.t - 3))}">${clockOr(R.data.meta, m.t)}</a>
+    <span><b>${MOMENT_TYPES[m.type].title}</b> · <span>${momentText(m, nameOfLabel)}</span>${fb[m.id] === "ok" ? ' <span class="chk">Validado</span>' : ""}</span></div>`).join("")
+    : `<p class="caption">Sin momentos detectados para este equipo. Marca las jugadas en el análisis.</p>`;
+  const plan = b.plans?.team || {};
+  const lineas = [["Qué entrenar", plan.task], ["Cómo comprobarlo", plan.target]].filter(([, v]) => v?.trim());
+  $("ejPlan").hidden = !lineas.length;
+  $("ejPlanTxt").innerHTML = lineas.map(([l, v]) => `<b>${l}:</b> ${esc(v.trim())}`).join("<br>");
 }
 
 function renderAll() {
@@ -549,7 +594,7 @@ function renderAll() {
       return;
     }
     try {
-      const r = await pedir(`/api/matches/${encodeURIComponent(R.id)}/report.pdf?team=${R.team}&lang=${window.PIZARRA_LANG || "es"}`);
+      const r = await pedir(`/api/matches/${encodeURIComponent(R.id)}/report.pdf?team=${R.team}&lang=${window.PIZARRA_LANG || "es"}${$("ejSolo").checked ? "&breve=1" : ""}`);
       const url = URL.createObjectURL(await r.blob());
       const a = document.createElement("a");
       a.href = url; a.download = fname;
@@ -569,7 +614,7 @@ function renderAll() {
     if (window.pywebview?.api || !navigator.canShare?.({ files: [prueba] })) return $("pdfBtn").onclick("Adjúntalo en un mensaje o un correo.");
     const btn = $("shareBtn"); btn.disabled = true; toast("Preparando el PDF del informe (unos segundos)…", 4000);
     try {
-      const r = await pedir(`/api/matches/${encodeURIComponent(R.id)}/report.pdf?team=${R.team}&lang=${window.PIZARRA_LANG || "es"}`);
+      const r = await pedir(`/api/matches/${encodeURIComponent(R.id)}/report.pdf?team=${R.team}&lang=${window.PIZARRA_LANG || "es"}${$("ejSolo").checked ? "&breve=1" : ""}`);
       const f = new File([await r.blob()], `Informe ${T("A").name} - ${T("B").name}.pdf`, { type: "application/pdf" });
       try { await navigator.share({ files: [f], title: document.title }); }
       catch (e) { if (e.name !== "AbortError") { btn.disabled = false; return $("pdfBtn").onclick("Adjúntalo en un mensaje o un correo."); } }   // el permiso del clic caduca a los 5 s
@@ -577,6 +622,10 @@ function renderAll() {
   };
   R.data = applyTrackRoles(expandTracks(await api(`data/${encodeURIComponent(R.id)}.json`)), R.match);
   const cuaderno = await Notas.cargar([R.match]).catch(() => null);
+  R.cuaderno = cuaderno;
+  document.body.classList.toggle("breve", qs("breve") === "1");
+  $("ejSolo").checked = qs("breve") === "1";
+  $("ejSolo").onchange = () => document.body.classList.toggle("breve", $("ejSolo").checked);
   Coach.aplicarRevision(R.data, cuaderno, R.id);
   $("reviewedNote").textContent = Coach.textoRevision(R.data.revision);
   R.pista = await fetch(`data/${encodeURIComponent(R.id)}_pista_equipos.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);

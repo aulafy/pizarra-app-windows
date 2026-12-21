@@ -2635,6 +2635,9 @@ function bindUI() {
       seekFrame(frame);
     }
   }
+  // enlace a un momento (jugadas clave del informe): ?t=<segundos del vídeo>
+  const ts = Number(qs("t"));
+  if (!j && qs("t") != null && Number.isFinite(ts)) seekFrame(Math.max(0, Math.min(state.n - 1, Math.round(ts * state.fps))));
   loop();
 })().catch((e) => { if (state.data) throw e; noAbre(e); });      // con los datos ya puestos, un fallo suelto no borra la página
 

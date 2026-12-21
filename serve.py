@@ -241,12 +241,12 @@ def _analisis_fallido(mid: str, msg: str, **extra) -> None:
         update(mid, **{"status": "error", "error": msg, "stage": None, "step": None, "cancelled": False, "needs_calibration": False, **extra})
 
 
-def report_pdf(mid: str, team: str, port: int, lang: str = "en") -> Path:
+def report_pdf(mid: str, team: str, port: int, lang: str = "en", breve: bool = False) -> Path:
     """PDF del informe (informe.html) de un partido y equipo; se reutiliza si los datos no han cambiado."""
     chrome = next((c for c in CHROMES if Path(c).exists()), None) or shutil.which("google-chrome") or shutil.which("chromium")
     if not chrome:
         raise FileNotFoundError("No hay Chrome, Chromium, Edge ni Brave instalado para generar el PDF")
-    out = ROOT / "output" / mid / f"informe_{team}_{lang}.pdf"
+    out = ROOT / "output" / mid / f"informe_{team}_{lang}{'_breve' if breve else ''}.pdf"   # breve: solo la hoja del primer entrenador
     out.parent.mkdir(parents=True, exist_ok=True)
     deps = [DATA / f"{mid}.json", DATA / "matches.json", DATA / "cuaderno.json", WEB / "assets" / "coach.js", WEB / "informe.html", WEB / "assets" / "informe.js",
             WEB / "assets" / "tour.js", WEB / "assets" / "common.js", WEB / "assets" / "i18n.js", WEB / "assets" / "i18n-en.js",
@@ -254,7 +254,7 @@ def report_pdf(mid: str, team: str, port: int, lang: str = "en") -> Path:
     newest = max((d.stat().st_mtime for d in deps if d.exists()), default=0)
     if out.exists() and out.stat().st_mtime > newest:
         return out
-    url = f"http://127.0.0.1:{port}/informe.html?id={mid}&team={team}&lang={lang}"
+    url = f"http://127.0.0.1:{port}/informe.html?id={mid}&team={team}&lang={lang}{'&breve=1' if breve else ''}"
     with PDF_LOCK:
         tmp = out.with_suffix(".tmp.pdf")
         tmp.unlink(missing_ok=True)
@@ -1199,7 +1199,7 @@ class Handler(SimpleHTTPRequestHandler):
                 team = team if team in ("A", "B") else "A"
                 try:
                     lang = "es" if parse_qs(u.query).get("lang") == ["es"] else "en"
-                    pdf = report_pdf(m["id"], team, self.server.server_address[1], lang)
+                    pdf = report_pdf(m["id"], team, self.server.server_address[1], lang, parse_qs(u.query).get("breve") == ["1"])
                 except Exception as e:  # noqa: BLE001
                     return self._err(503, str(e))
                 tn = lambda k: ((m.get("teams") or {}).get(k) or {}).get("name") or k

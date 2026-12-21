@@ -1405,5 +1405,20 @@ window.PIZARRA_EN = {
 "Interpretado por palabras clave": "Understood from keywords",
 "No he entendido la pregunta: muestro todas las fases": "I didn't understand the question: showing all phases",
 "({0} + reglas)": "({0} + rules)",
-"(palabras clave)": "(keywords)"
+"(palabras clave)": "(keywords)",
+"Opciones de pase · experimental. Probabilidad de que llegue según dónde estaban los jugadores a la vista al soltar el balón (física de intercepción calibrada con 391 pases y pérdidas de 7 partidos amateur). El valor ordena las zonas por cercanía y ángulo a la portería: no es un modelo entrenado. Atacando hacia la derecha; en rojo, los rivales a la vista.": "Pass options · experimental. Chance the pass arrives, from where the visible players were when the ball was released (interception physics calibrated on 391 passes and turnovers from 7 amateur matches). Value ranks zones by distance and angle to goal: it is not a trained model. Attacking to the right; opponents in view in red.",
+"Pase perdido: llegaba con un {0}.": "Lost pass: it had a {0} chance of arriving.",
+"Elegido:": "Chosen:",
+"(llegaba con un {0}).": "({0} chance of arriving).",
+"Opción de más valor:": "Highest-value option:",
+"Era la opción de más valor.": "It was the highest-value option.",
+"{0} compañeros y {1} rivales a la vista.": "{0} teammates and {1} opponents in view.",
+"Decisiones con el balón ·": "Decisions on the ball ·",
+"Experimental. Al soltar cada pase: qué compañeros había a la vista, con qué probabilidad llegaba el pase a cada uno (física de intercepción calibrada con 391 pases y pérdidas de partidos amateur) y cuánto valía su zona por cercanía y ángulo a la portería. Solo se marca una opción como mejor si lo es con claridad. Conviene verlas en el vídeo: los jugadores fuera de cámara no cuentan.": "Experimental. At the moment of each pass: which teammates were in view, the chance the pass would reach each one (interception physics calibrated on 391 passes and turnovers from amateur matches) and how much their zone was worth by distance and angle to goal. An option is only marked as better when it clearly is. Check them in the video: players off camera don't count.",
+"{0} pases analizados: en {1} se eligió la opción de más valor; el pase elegido llegaba de media con un {2} %.": "{0} passes analysed: the highest-value option was chosen in {1}; on average the chosen pass had a {2} % chance of arriving.",
+"{1} pasó a {2} ({3} %); {4} valía más ({5} %).": "{1} passed to {2} ({3} %); {4} was worth more ({5} %).",
+"En todos los pases se eligió la opción de más valor.": "The highest-value option was chosen in every pass.",
+"Las opciones de pase no están listas: {0}": "The pass options are not ready: {0}",
+"El recuadro del jugador no es válido": "The player box is not valid",
+"Este partido no tiene las detecciones para seguir a ese jugador": "This match has no detections to follow that player"
 };

@@ -14,6 +14,7 @@ Uso: .venv/bin/python serve.py [puerto]
 from __future__ import annotations
 
 import json
+import math
 import os
 import queue
 import re
@@ -337,16 +338,18 @@ def video_of(mid: str) -> Path:
 MOV_DIR = DATA / "movimiento"                                # informes del análisis del movimiento (experimental)
 MOV_JOB: dict = {"running": False, "id": None, "name": None, "error": None, "log": None}
 MOV_MAX_S = 20.0
+MOV_LOCK = threading.Lock()                                   # un solo análisis del movimiento a la vez
 
 
 def run_movement(mid: str, start: float, end: float, track: int | None, box: list | None = None) -> None:
     """Análisis del movimiento (experimental) de un tramo corto: analytics/movimiento/analizar.py en otro proceso."""
-    name = f"{int(start * 10):06d}_{int(end * 10):06d}" + (f"_t{track}" if track is not None else "")
-    MOV_JOB.update(running=True, id=mid, name=name, error=None, log=None)
+    name = f"{int(start * 10):06d}_{int(end * 10):06d}" + (f"_t{track}" if track is not None else "") \
+        + (f"_c{'_'.join(str(int(v)) for v in box)}" if box and track is None else "")
+    MOV_JOB.update(name=name)
     cmd = [PY, "-m", "analytics.movimiento.analizar", "--inicio", str(start), "--fin", str(end),
            "--nombre", name, "--salidas", str(MOV_DIR / mid), "--volver", f"../../../../movimiento.html?id={mid}"]
     out = ROOT / "output" / mid
-    if track is not None and (out / "detections.csv").exists():
+    if track is not None:                                     # el servidor ya comprobó que hay detections.csv
         cmd += ["--partido", str(out), "--track", str(track), "--video", str(video_of(mid))]
     else:
         cmd.insert(3, str(video_of(mid)))
@@ -370,10 +373,41 @@ def movement_reports(mid: str) -> list:
     rows = []
     for d in sorted(base.iterdir()):
         if (d / "informe.html").exists():
-            m = json.loads((d / "metricas.json").read_text()) if (d / "metricas.json").exists() else {}
+            try:                                             # may be half-written while it is being redone
+                m = json.loads((d / "metricas.json").read_text()) if (d / "metricas.json").exists() else {}
+            except ValueError:
+                m = {}
             rows.append(dict(name=d.name, url=f"data/movimiento/{base.name}/{d.name}/informe.html",
                              tramo=m.get("tramo"), avisos=len(m.get("avisos") or [])))
     return rows
+
+
+def opciones_pase_de(mid: str) -> dict:
+    """Pass options for a match, recomputed only when the events or positions change."""
+    from analytics import opciones_pase
+    from analytics.profile import from_meta
+    out = ROOT / "output" / mid
+    fuentes = [out / n for n in ("events.csv", "tracks.csv", "ball.csv", "meta.json")]
+    if not all(f.exists() for f in fuentes):
+        raise FileNotFoundError(mid)
+    # stamp: date and size of each source and of the engine itself (a new algorithm recomputes)
+    sello = "|".join(f"{f.stat().st_mtime_ns}:{f.stat().st_size}" for f in fuentes + [ROOT / "analytics" / "opciones_pase.py"])
+    cache = out / "opciones_pase.json"
+    if cache.exists():
+        try:
+            d = json.loads(cache.read_text())
+            if d.get("sello") == sello:
+                return d
+        except ValueError:
+            pass
+    import pandas as pd
+    meta = json.loads((out / "meta.json").read_text())
+    filas = opciones_pase.analizar(pd.read_csv(out / "events.csv"), pd.read_csv(out / "tracks.csv"),
+                                   pd.read_csv(out / "ball.csv"), meta["fps"], from_meta(meta))
+    pitch = from_meta(meta)
+    d = dict(sello=sello, pases=filas, jugadores=opciones_pase.resumen(filas), campo=[pitch.length, pitch.width])
+    cache.write_text(json.dumps(d, ensure_ascii=False))
+    return d
 
 
 def models_status_item(key: str) -> bool:
@@ -1113,6 +1147,14 @@ class Handler(SimpleHTTPRequestHandler):
         if len(parts) == 4 and parts[:2] == ["api", "escaneo"] and parts[3] == "labels":
             f = DATA / "escaneo" / Path(parts[2]).name / "labels.json"
             return self._json(json.loads(f.read_text()) if f.exists() else {})
+        if len(parts) == 4 and parts[:2] == ["api", "matches"] and parts[3] == "opciones":
+            # pass options (analytics/opciones_pase.py): what was on when the ball was released; cached with the analysis
+            try:
+                return self._json(opciones_pase_de(Path(parts[2]).name))
+            except FileNotFoundError:
+                return self._err(404, "Este partido todavía no se ha analizado")
+            except (ValueError, KeyError) as e:      # empty or half-written CSV while it is regenerated
+                return self._err(409, f"Las opciones de pase no están listas: {e}")
         if len(parts) == 3 and parts[:2] == ["api", "movimiento"]:
             return self._json(dict(reports=movement_reports(parts[2]), job=MOV_JOB))
         if len(parts) == 4 and parts[:2] == ["api", "matches"] and parts[3] == "guia":
@@ -1337,20 +1379,26 @@ class Handler(SimpleHTTPRequestHandler):
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
                 mid, start, end = str(body.get("id") or ""), float(body.get("start")), float(body.get("end"))
                 track = int(body["track"]) if body.get("track") not in (None, "") else None
-                box = [float(v) for v in body["box"]][:4] if body.get("box") else None
-                if box is not None and (len(box) != 4 or box[2] <= box[0] or box[3] <= box[1]):
-                    box = None
+                box = [float(v) for v in body["box"]] if body.get("box") else None
+                if not math.isfinite(start) or not math.isfinite(end):
+                    raise ValueError
             except (json.JSONDecodeError, TypeError, ValueError, KeyError):
                 return self._err(400, "Missing match, start or end time")
             if not any(x["id"] == mid for x in load()) or not video_of(mid).exists():
                 return self._err(404, "Match or video not found")
             if not (0 <= start < end) or end - start > MOV_MAX_S:
                 return self._err(400, f"Choose a clip of up to {MOV_MAX_S:.0f} seconds")
+            if box is not None and (len(box) != 4 or not all(math.isfinite(v) and v >= 0 for v in box)
+                                    or box[2] <= box[0] or box[3] <= box[1]):
+                return self._err(400, "El recuadro del jugador no es válido")
+            if track is not None and not (ROOT / "output" / mid / "detections.csv").exists():
+                return self._err(409, "Este partido no tiene las detecciones para seguir a ese jugador")
             if not models_status_item("movimiento"):
                 return self._err(409, "Download the movement analysis models first")
-            if MOV_JOB.get("running"):
-                return self._err(409, "Movement analysis is already running")
-            MOV_JOB.update(running=True, id=mid, error=None)
+            with MOV_LOCK:
+                if MOV_JOB.get("running"):
+                    return self._err(409, "Movement analysis is already running")
+                MOV_JOB.update(running=True, id=mid, name=None, error=None, log=None)
             threading.Thread(target=run_movement, args=(mid, start, end, track, box), daemon=True).start()
             return self._json(MOV_JOB, 202)
         if parts == ["api", "news", "update"]:

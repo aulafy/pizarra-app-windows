@@ -579,8 +579,25 @@ function renderEjecutivo() {
   $("ejPlanTxt").innerHTML = lineas.map(([l, v]) => `<b>${l}:</b> ${esc(v.trim())}`).join("<br>");
 }
 
+// decisiones con el balón (motor de opciones de pase): resumen del equipo y los pases en los que había una opción
+// claramente mejor; por jugador no, porque en un partido amateur cada etiqueta junta pocos pases
+function renderDecisiones() {
+  const d = R.opciones, k = R.team;
+  const ps = (d?.pases || []).filter((p) => p.tipo === "pass" && p.equipo === k && p.mejor && p.valor_elegida != null);   // sin valor de la elegida no se compara
+  $("decSheet").hidden = ps.length < 3;
+  if (ps.length < 3) return;
+  $("decTeam").textContent = T(k).name;
+  const otras = ps.filter((p) => p.mejor.a !== p.a);
+  const media = Math.round(100 * ps.reduce((s, p) => s + p.p_elegida, 0) / ps.length);
+  $("decResumen").textContent = `${ps.length} pases analizados: en ${ps.length - otras.length} se eligió la opción de más valor; el pase elegido llegaba de media con un ${media} %.`;
+  $("decLista").innerHTML = otras.slice().sort((a, b) => (b.mejor.valor - b.valor_elegida) - (a.mejor.valor - a.valor_elegida)).slice(0, 6)
+    .sort((a, b) => a.t - b.t).map((p) => `<div class="mom-row"><span class="t">${clockOr(R.data.meta, p.t)}</span>
+    <span class="tx">${esc(nameOfLabel(p.de))} pasó a ${esc(nameOfLabel(p.a))} (${Math.round(100 * p.p_elegida)} %); ${esc(nameOfLabel(p.mejor.a))} valía más (${Math.round(100 * p.mejor.p)} %).</span></div>`).join("")
+    || `<p class="caption">En todos los pases se eligió la opción de más valor.</p>`;
+}
+
 function renderAll() {
-  renderHead(); renderCompare(); renderPossChart(); renderPhysChart(); renderShapeChart(); renderEvents(); renderMethod(); renderTeamPart();
+  renderHead(); renderDecisiones(); renderCompare(); renderPossChart(); renderPhysChart(); renderShapeChart(); renderEvents(); renderMethod(); renderTeamPart();
 }
 
 (async function init() {
@@ -648,10 +665,11 @@ function renderAll() {
   R.fps = R.data.meta.fps; R.n = R.data.meta.frames;
   setPitchProfile(R.data.meta.profile);
   R.stats = computeStats();
+  R.opciones = await fetch(`/api/matches/${encodeURIComponent(R.id)}/opciones`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   // fiabilidad: cifras por jugador y pases en pruebas; las de equipo, solo si el campo se ve en poco vídeo
   for (const h of document.querySelectorAll("main h2, main h3")) {
     const t = h.textContent.trim();
-    const kind = /^(Rendimiento físico|Intensidad|Posiciones medias|Cronología de pases)/.test(t) ? "player"
+    const kind = /^(Rendimiento físico|Intensidad|Posiciones medias|Cronología de pases|Decisiones con el balón)/.test(t) ? "player"
       : /^(Comparativa de equipos|Posesión|Forma del equipo|Dibujo)/.test(t) ? "team" : null;
     if (kind && !h.querySelector(".beta-tag")) h.insertAdjacentHTML("beforeend", betaTag(kind, R.data.meta));
   }

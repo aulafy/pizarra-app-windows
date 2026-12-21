@@ -212,7 +212,7 @@
 .ask { display: flex; align-items: center; gap: 8px; background: var(--card-2); border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 4px 4px 4px 12px; }
 .ask .icon { width: 18px; height: 18px; color: var(--muted); flex: none; }
 .ask .input { flex: 1; border: 0; background: transparent; height: 36px; padding: 0; min-width: 0; }
-.ask .input:focus { outline: none; box-shadow: none; }
+.ask .input:focus { outline: none; }
 .ask:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }  /* el campo no tiene borde: el foco se ve en el recuadro */
 .ask-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
 .ask-examples .chip { font-size: 12px; }

@@ -480,6 +480,7 @@ def ensure_models(mid: str) -> None:
 
 
 AUTO_NUMBERS = os.environ.get("PIZARRA_AUTO_NUMBERS", "1") != "0"
+DESEMPATE_MIN = float(os.environ.get("PIZARRA_DESEMPATE_MIN", "10"))   # tope del segundo lector de dorsales (Molmo3)
 
 
 def run_numbers(mid: str) -> str:
@@ -501,10 +502,31 @@ def run_numbers(mid: str) -> str:
             # el tope de tiempo manda si llega antes que el final
             frac = max(frac, min(1.0, (time.time() - t0) / (NUMBERS_BUDGET_MIN * 60)))
             set_progress(mid, "numbers", frac, step="Leyendo dorsales")
-    log.close()
     if p.wait() != 0:
+        log.close()
         raise RuntimeError(f"La lectura de dorsales falló; ver output/{mid}.numbers.log")
-    return _after_numbers(mid, video, re.findall(r"Done: ([^\n]+)", buf))
+    hecho = re.findall(r"Done: ([^\n]+)", buf) + _desempate(mid, log)
+    log.close()
+    return _after_numbers(mid, video, hecho)
+
+
+def _desempate(mid: str, log) -> list:
+    """Segundo lector (tools/desempate_molmo.py): con Molmo3 en Ollama de este ordenador, desempata las ventanas que
+    el lector propio dejó sin número por lecturas contradictorias. Sin Ollama o sin el modelo no hace nada. Un fallo
+    aquí no tumba la lectura: se queda lo ya leído."""
+    try:
+        from tools.desempate_molmo import disponible
+    except ImportError:
+        return []
+    if not disponible():
+        return []
+    set_progress(mid, "numbers", 0.97, step="Desempatando dorsales dudosos")
+    try:
+        r = _run([PY, "tools/desempate_molmo.py", mid, "--budget-min", str(DESEMPATE_MIN)], cwd=ROOT)
+    except Exception as e:  # noqa: BLE001
+        log.write(f"desempate: {e}\n"); return []
+    log.write(r.stdout + r.stderr); log.flush()
+    return re.findall(r"hecho: ([^\n]+)", r.stdout) if r.returncode == 0 else []
 
 
 def _after_numbers(mid: str, video, done: list) -> str:
@@ -515,7 +537,7 @@ def _after_numbers(mid: str, video, done: list) -> str:
     r = _run([PY, "tools/unir_dorsal.py", mid, "--video", vpath], cwd=ROOT)
     if r.returncode != 0 or "'uniones': 0" in r.stdout:
         _run([PY, "export_web.py", mid, "--video", vpath], cwd=ROOT)
-    return done[-1].strip() if done else ""
+    return " · ".join(x.strip() for x in done)          # lectura y, si lo hubo, desempate
 
 
 def set_progress(mid: str, stage: str, frac: float, step: str | None = None) -> None:

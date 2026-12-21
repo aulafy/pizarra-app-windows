@@ -889,6 +889,7 @@ window.PIZARRA_EN = {
 "resultado final · posesión {0} · {1}": "final score · possession {0} · {1}",
 "{0}, jugadores a la vista": "{0}, players in view",
 "Dorsal o nombre del jugador": "Player number or name",
+"Desempatando dorsales dudosos": "Settling doubtful shirt numbers",
 "Sin gráfica de posesión: las equipaciones se distinguen mal en este vídeo.": "No possession chart: the kits are hard to tell apart in this video.",
 "Sin gráfica de posesión: hay muy poco tiempo con el balón asignado a un equipo.": "No possession chart: the ball is assigned to a team for too little of the time.",
 "Sin gráfica de intensidad.": "No intensity chart.",

@@ -153,6 +153,15 @@ function renderCompare() {
 
 // ---------- gráficas ----------
 function renderPossChart() {
+  // mismo criterio que la cifra de posesión: si no se da, tampoco su gráfica (y se dice por qué)
+  const sinPos = R.stats.poss.A == null;
+  $("possChart").hidden = sinPos;
+  if (sinPos) {
+    $("possCaption").textContent = teamsDoubtful(R.data.meta, R.match)
+      ? "Sin gráfica de posesión: las equipaciones se distinguen mal en este vídeo."
+      : "Sin gráfica de posesión: hay muy poco tiempo con el balón asignado a un equipo.";
+    return;
+  }
   const { ctx, w, h } = fitCanvas($("possChart"));
   ctx.clearRect(0, 0, w, h);
   const d = R.data, buckets = Math.min(30, Math.max(6, Math.round(R.n / R.fps / 5)));
@@ -195,9 +204,16 @@ function renderPhysChart() {
       acc[t.team][b][0] += t.cd[k] - t.cd[k - 1]; acc[t.team][b][1] += 1;
     }
   }
-  const val = (k, b) => { const [dm, fr] = acc[k][b]; return fr > R.fps * 60 ? (dm / (fr / R.fps)) * 60 : null; };
+  // mismo criterio que las cifras clave: un equipo sin metros por minuto creíbles no tiene línea
+  const fuera = ["A", "B"].filter((k) => R.stats[k].paceWhy);
+  const val = (k, b) => { if (fuera.includes(k)) return null; const [dm, fr] = acc[k][b]; const v = fr > R.fps * 60 ? (dm / (fr / R.fps)) * 60 : null; return v != null && v <= TEAM_MPM_MAX ? v : null; };
+  const porque = fuera.map((k) => `${esc(T(k).name)}: ${(window.t || String)(paceWhyNote(R.stats[k].paceWhy))}`).join(" · ");
   const all = ["A", "B"].flatMap((k) => acc[k].map((_, b) => val(k, b))).filter((v) => v != null);
-  if (all.length < 2) { show(false); return; }
+  if (all.length < 2) {
+    show(true); cv.hidden = true;
+    cap.innerHTML = `${(window.t || String)("Sin gráfica de intensidad.")}${porque ? " " + porque : ""}`;
+    return;
+  }
   show(true);
   const { ctx, w, h } = fitCanvas(cv);
   ctx.clearRect(0, 0, w, h);
@@ -221,7 +237,7 @@ function renderPhysChart() {
     ctx.stroke();
     for (let b = 0; b < nb; b++) { const v = val(k, b); if (v != null) { ctx.beginPath(); ctx.arc(X(b), Y(v), 3, 0, Math.PI * 2); ctx.fill(); } }
   }
-  cap.innerHTML = `Metros por minuto por jugador a la vista, en tramos de ${blockS / 60} min del vídeo: <b style="color:${T("A").ink}">${esc(T("A").name)}</b> y <b style="color:${T("B").ink}">${esc(T("B").name)}</b>. Una caída al final de cada parte suele ser cansancio.`;
+  cap.innerHTML = `Metros por minuto por jugador a la vista, en tramos de ${blockS / 60} min del vídeo: <b style="color:${T("A").ink}">${esc(T("A").name)}</b> y <b style="color:${T("B").ink}">${esc(T("B").name)}</b>. Una caída al final de cada parte suele ser cansancio.${porque ? " " + (window.t || String)("Sin línea") + " · " + porque : ""}`;
 }
 
 function renderShapeChart() {

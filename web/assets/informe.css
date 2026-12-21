@@ -126,7 +126,9 @@ html[lang="en"] .ptable tr.gk td:first-child::after { content: "goalkeeper"; }
 /* Para el primer entrenador (lo escribe el analista) */
 .ej-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 8px; }
 .ej-col h3 { margin: 4px 0 6px; }
-.ej-col textarea { width: 100%; height: auto; min-height: 52px; padding: 6px 8px; margin-bottom: 6px; resize: vertical; font: inherit; }
+.ej-col textarea { width: 100%; height: auto; min-height: 52px; padding: 6px 8px; margin-bottom: 6px; resize: vertical; font: inherit;
+  background: #fff; color: #17211c; caret-color: #17211c; border: 1px solid #c9d4ce; }   /* la hoja del informe es siempre papel blanco */
+.ej-col textarea::placeholder { color: #7a8a82; }
 .ej-col .ej-print { display: none; margin: 0 0 6px; }
 .ej-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; padding: 4px 0; border-bottom: 1px solid #e3e9e6; }
 .ej-row .t { font-variant-numeric: tabular-nums; }

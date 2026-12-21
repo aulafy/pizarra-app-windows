@@ -1,5 +1,15 @@
 # What's new
 
+## 0.11.0-win.3
+
+**Pizarra is under continuous development.** This unsigned preview helps you check whether a change worked.
+
+- **Compare two periods:** in the Summary tab, pick a team and two windows in minutes (first and second half by default). See possession, passes, turnovers, width, depth and metres per minute side by side, with the change. Pizarra warns when one period has much less data, and reminds you that a difference does not prove the cause.
+- **Keyboard:** choose calibration points with Enter, and the focus outline now shows on the Ask the match box. Screen readers name each match thumbnail Open analysis.
+- **English:** the intensity chart and the pace note in the Summary are now fully translated.
+
+Download Pizarra-Windows-x64.zip and extract it to a new folder. Back up your library first. Open Pizarra.exe and download the models. Without an NVIDIA card, analyse short clips only: on a 4-core test PC, each second of video took more than 5 minutes. GPU speed and a complete 90-minute match on a Windows 11 PC have not been verified yet.
+
 ## 0.11.0-win.2
 
 **Pizarra is under continuous development.** This unsigned preview explains every empty figure.

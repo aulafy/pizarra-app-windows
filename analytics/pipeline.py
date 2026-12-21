@@ -408,9 +408,17 @@ def fuse_persons(d: "sv.Detections", rf: np.ndarray) -> "sv.Detections":
         return ball
     cls = np.full(len(rf), PLAYER, int)
     pers = d[d.class_id != BALL] if len(d) else sv.Detections.empty()
+    ok = np.zeros(len(rf), bool)
     if len(pers):
         m = sv.box_iou_batch(rf[:, :4], pers.xyxy); j = m.argmax(1); ok = m.max(1) >= 0.3
         cls[ok] = pers.class_id[j[ok]]
+    # RF-DETR (una sola clase «persona») marca coches aparcados: cajas más anchas que altas. Un jugador así (en el
+    # suelo) es raro (0,05 % de las cajas de SoccerTrack) y se conserva si el detector de fútbol también lo ve.
+    w, h = rf[:, 2] - rf[:, 0], rf[:, 3] - rf[:, 1]
+    keep = ok | (w <= 1.2 * h)
+    rf, cls = rf[keep], cls[keep]
+    if not len(rf):
+        return ball
     p = sv.Detections(xyxy=rf[:, :4], confidence=rf[:, 4], class_id=cls)
     return sv.Detections.merge([ball, p]) if len(ball) else p
 

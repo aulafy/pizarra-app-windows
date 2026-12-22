@@ -32,7 +32,7 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analytics import platform_support as plat  # noqa: E402
-from analytics import biblioteca, dataset, diagnostico, paquete, partes, posesion, tiempos  # noqa: E402
+from analytics import avance, biblioteca, dataset, diagnostico, paquete, partes, posesion, tiempos  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
@@ -47,7 +47,6 @@ EDITABLE = {"title", "competition", "matchday", "date", "venue", "teams", "our",
 MIN_FREE_B = 1_000_000_000                                 # disco que tiene que quedar libre tras subir un partido
 
 jobs: "queue.Queue[tuple[str, str]]" = queue.Queue()
-ENCOLAR = threading.Lock()                                 # comprobar estado + encolar, sin carreras entre peticiones
 
 
 # ---------------- almacenamiento ----------------
@@ -91,6 +90,7 @@ class Cancelled(RuntimeError):
     """El usuario ha cancelado el trabajo."""
 
 
+ENCOLAR = threading.Lock()                                 # comprobar estado + encolar, sin carreras entre peticiones
 RUN: dict = dict(mid=None, cancel=False, proc=None, stage=None)   # el trabajo en marcha (solo hay uno cada vez)
 TRABAJO = ROOT / "output" / ".trabajo.json"                # proceso en marcha, por si Pizarra se cierra de golpe
 PREVIO = ROOT / "output" / ".previo"                        # copia del análisis anterior mientras se hace el nuevo
@@ -101,7 +101,11 @@ def _popen(cmd: list, **kw) -> subprocess.Popen:
     if RUN["cancel"]:
         raise Cancelled
     RUN["proc"] = p = subprocess.Popen(cmd, **kw)
-    TRABAJO.write_text(json.dumps(dict(pid=p.pid, nacido=plat.born(p.pid))))
+    try:
+        TRABAJO.write_text(json.dumps(dict(pid=p.pid, nacido=plat.born(p.pid))))
+    except OSError:                                        # p. ej. disco lleno: sin registro no se deja un huérfano
+        _matar(p)
+        raise
     if RUN["cancel"]:                                      # cancelado justo al arrancar
         _matar(p)
     return p
@@ -148,7 +152,7 @@ def cancel_job(mid: str) -> bool:
             mine = [j for j in jobs.queue if j[1] == mid]
             for j in mine:
                 jobs.queue.remove(j); jobs.unfinished_tasks -= 1
-        if mine:
+        if mine and RUN["mid"] != mid:                     # si además está en marcha, se para lo que está en marcha
             _cancelado(mid, mine[0][0])
             return True
         if RUN["mid"] == mid:
@@ -161,6 +165,11 @@ def cancel_job(mid: str) -> bool:
             return False
         time.sleep(0.1)
     return False
+
+
+def avance_de(mid: str) -> Path:
+    """Por dónde iba la detección (analytics/avance.py). Fuera de output/<id>: eso se restaura al reanudar."""
+    return ROOT / "output" / ".avance" / mid
 
 
 _clonar = plat.copy_fast
@@ -189,7 +198,10 @@ def guardar_ficha(mid: str) -> None:
     """Las correcciones del entrenador tal como están ahora (se repite justo antes de exportar)."""
     if (PREVIO / mid).exists():
         m = next((x for x in load() if x["id"] == mid), {})
-        (PREVIO / mid / "ficha.json").write_text(json.dumps({k: m[k] for k in FICHA_ANALISIS if k in m}, ensure_ascii=False))
+        f = PREVIO / mid / "ficha.json"                    # escribir aparte y cambiar: nunca medio JSON
+        tmp = f.with_name(f"ficha.{secrets.token_hex(3)}.tmp")
+        tmp.write_text(json.dumps({k: m[k] for k in FICHA_ANALISIS if k in m}, ensure_ascii=False))
+        tmp.replace(f)
 
 
 def restaurar_previo(mid: str) -> bool:
@@ -208,7 +220,10 @@ def restaurar_previo(mid: str) -> bool:
             (d / f"data.{ext}").replace(DATA / f"{mid}.{ext}")
     (DATA / f"{mid}.json.gz").unlink(missing_ok=True)
     if (exportado or (RUN["mid"] == mid and RUN["stage"] == "export")) and (d / "ficha.json").exists():
-        update(mid, **json.loads((d / "ficha.json").read_text()))
+        try:
+            update(mid, **json.loads((d / "ficha.json").read_text()))
+        except ValueError:                                 # copia rota: se recupera el análisis sin la ficha
+            print(f"restaurar {mid}: ficha.json ilegible", flush=True)
     shutil.rmtree(d, ignore_errors=True)
     return True
 
@@ -220,6 +235,7 @@ def _cancelado(mid: str, kind: str) -> None:
     elif kind == "recalibrate":
         _calibracion_fallida(mid, "Calibración cancelada")
     else:
+        shutil.rmtree(avance_de(mid), ignore_errors=True)
         _analisis_fallido(mid, "Análisis cancelado", cancelled=True)
 
 
@@ -314,6 +330,9 @@ def anotador_estado() -> dict:
     return d
 
 
+ANOTADOR_LOCK = threading.Lock()
+
+
 def anotador_guardar(body: dict) -> dict:
     """Guarda una respuesta: {id, respuesta}. Un archivo por partido y tipo (respuestas/<partido>__<tipo>.json)."""
     tid = str(body["id"]); mid, tipo = tid.split(":")[:2]
@@ -321,13 +340,15 @@ def anotador_guardar(body: dict) -> dict:
         raise ValueError("ticket no válido")
     d = ANOTADOR / "respuestas"; d.mkdir(parents=True, exist_ok=True)
     f = d / f"{mid}__{tipo}.json"
-    cur = json.loads(f.read_text()) if f.exists() else {}
-    r = body.get("respuesta")
-    if r is None:
-        cur.pop(tid, None)
-    else:
-        cur[tid] = dict(r, guardado=datetime.now().isoformat(timespec="seconds"))
-    tmp = f.with_suffix(".tmp"); tmp.write_text(json.dumps(cur, ensure_ascii=False, indent=1)); tmp.replace(f)
+    with ANOTADOR_LOCK:                                    # dos guardados a la vez no se pisan
+        cur = json.loads(f.read_text()) if f.exists() else {}
+        r = body.get("respuesta")
+        if r is None:
+            cur.pop(tid, None)
+        else:
+            cur[tid] = dict(r, guardado=datetime.now().isoformat(timespec="seconds"))
+        tmp = f.with_name(f"{f.name}.{secrets.token_hex(3)}.tmp")
+        tmp.write_text(json.dumps(cur, ensure_ascii=False, indent=1)); tmp.replace(f)
     return dict(ok=True, id=tid)
 
 
@@ -689,7 +710,7 @@ def run_analysis(mid: str, video: Path) -> None:
     # la primera vez se comprueba antes si el vídeo sirve, salvo que ya se haya pedido analizarlo de todas formas
     m = next((x for x in load() if x["id"] == mid), {})
     primera = not (PREVIO / mid).exists() and not m.get("framing_ok")
-    p = _popen([PY, "analyze.py", str(video)] + (["--comprobar-encuadre"] if primera else []), cwd=ROOT, stdout=subprocess.PIPE,
+    p = _popen([PY, "analyze.py", str(video), "--avance", str(avance_de(mid))] + (["--comprobar-encuadre"] if primera else []), cwd=ROOT, stdout=subprocess.PIPE,
                stderr=subprocess.STDOUT, text=True, bufsize=1)
     buf = ""
     last = 0.0
@@ -801,16 +822,26 @@ def worker() -> None:
             except Exception:  # noqa: BLE001              # p. ej. disco lleno: la cola tiene que seguir viva
                 import traceback
                 traceback.print_exc()
+                try:                                       # que el partido no se quede «en marcha» para siempre
+                    update(mid, status="error", stage=None, step=None, error=str(e)[:300])
+                except Exception:  # noqa: BLE001
+                    traceback.print_exc()
         finally:
             for ext in ("jpg", "json"):                    # vista en directo: solo existe mientras se analiza
-                (DATA / f"{mid}_live.{ext}").unlink(missing_ok=True)
+                try:
+                    (DATA / f"{mid}_live.{ext}").unlink(missing_ok=True)
+                except OSError as e:                       # nunca debe matar el hilo de la cola
+                    print(f"limpieza {mid}: {e}", flush=True)
             if kind == "analyze" and not RUN["cancel"]:
                 try:
                     avisar(mid)
                 except Exception as e:  # noqa: BLE001     # sin aviso, pero la cola sigue
                     print(f"aviso: {e}", flush=True)
             RUN.update(mid=None, cancel=False, proc=None)
-            TRABAJO.unlink(missing_ok=True)
+            try:
+                TRABAJO.unlink(missing_ok=True)
+            except OSError as e:
+                print(f"limpieza: {e}", flush=True)
             jobs.task_done()
 
 
@@ -846,14 +877,8 @@ def _job_metrics(mid: str) -> None:
     recontar_posesion(mid)
 
 
-def _job_analyze(mid: str) -> None:
-    guardar_previo(mid)
-    srcs = partes.originales(UPLOADS, mid)
-    video = UPLOADS / f"{mid}.mp4"
-    try:
-        RUN["reloj"] = tiempos.Cronometro(ROOT / "output" / ".tiempos.json", sum(ffprobe_duration(p) for p in srcs))
-    except Exception:  # noqa: BLE001                      # no es un vídeo: lo dirá la conversión
-        RUN["reloj"] = None
+def _preparar_video(mid: str, srcs: list[Path], video: Path) -> None:
+    """Une y convierte los originales al vídeo que ve el navegador y se analiza."""
     set_progress(mid, "transcode", 0)
     nuevo = UPLOADS / f"{mid}.nuevo.mp4"                   # si se corta a mitad, el vídeo que ya se veía sigue entero
     try:
@@ -873,6 +898,21 @@ def _job_analyze(mid: str) -> None:
     # retransmisiones que encogen la imagen (anuncios, alineaciones): se recorta y amplía la ventana de juego
     _run([PY, "tools/unsqueeze.py", str(video)], cwd=ROOT)
     plat.link_video(video, enlace)                         # unsqueeze may have replaced the file
+
+
+def _job_analyze(mid: str) -> None:
+    guardar_previo(mid)
+    srcs = partes.originales(UPLOADS, mid)
+    video = UPLOADS / f"{mid}.mp4"
+    try:
+        RUN["reloj"] = tiempos.Cronometro(ROOT / "output" / ".tiempos.json", sum(ffprobe_duration(p) for p in srcs))
+    except Exception:  # noqa: BLE001                      # no es un vídeo: lo dirá la conversión
+        RUN["reloj"] = None
+    if avance.video_preparado(avance_de(mid), video):      # se cortó a mitad: el vídeo ya está convertido
+        if RUN["reloj"]:
+            RUN["reloj"].reanudado = True
+    else:
+        _preparar_video(mid, srcs, video)
     ensure_models(mid)
     set_progress(mid, "teams", 0)
     m = next((x for x in load() if x["id"] == mid), {})
@@ -897,6 +937,7 @@ def _job_analyze(mid: str) -> None:
         raise RuntimeError("Could not export the analysis")
     # la copia del anterior se quita ANTES de dar por listo el nuevo: si quedara, el siguiente intento la daría por buena
     shutil.rmtree(PREVIO / mid, ignore_errors=True)
+    shutil.rmtree(avance_de(mid), ignore_errors=True)
     if RUN.get("reloj"):
         RUN["reloj"].fin()
     update(mid, status="ready", stage=None, progress=1.0, eta=None, processed=datetime.now().isoformat(timespec="seconds"),
@@ -1474,6 +1515,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._err(409, "The match is already being processed")
             if not any(UPLOADS.glob(f"{mid}.orig*")):
                 return self._err(409, "No está el vídeo original para volver a analizarlo")
+            if m.get("status") != "error" or m.get("cancelled"):   # tras un fallo, seguir donde iba; si no, de cero
+                shutil.rmtree(avance_de(mid), ignore_errors=True)
             # tras el aviso de plano cercano, volver a pedirlo es decir «analízalo de todas formas»
             m = update(mid, status="queued", stage=None, progress=0.0, error=None, needs_calibration=False,
                        analysis_error=None, cancelled=False, too_close=False,
@@ -1574,13 +1617,15 @@ class Handler(SimpleHTTPRequestHandler):
             m = next((x for x in load() if x["id"] == mid), None)
             if m is None:
                 return self._err(404, "Match not found")
-            if m.get("status") != "ready":
-                return self._err(409, "The match is still being processed")
             if not (weights() and weights().is_file()):
                 return self._err(501, "Shirt reader missing. Run windows/install.ps1 again.")
-            m = update(mid, status="processing", stage="numbers", step="Leyendo dorsales", progress=0.0,
-                       numbers_error=None)
-            jobs.put(("numbers", mid))
+            with ENCOLAR:                                  # comprobar, marcar y encolar de una vez (dos pestañas)
+                m = next((x for x in load() if x["id"] == mid), None)
+                if m.get("status") != "ready":
+                    return self._err(409, "The match is still being processed")
+                m = update(mid, status="processing", stage="numbers", step="Leyendo dorsales", progress=0.0,
+                           numbers_error=None)
+                jobs.put(("numbers", mid))
             return self._json(m, 202)
         if len(parts) == 4 and parts[:2] == ["api", "matches"] and parts[3] == "metrics":
             mid = parts[2]
@@ -1600,12 +1645,14 @@ class Handler(SimpleHTTPRequestHandler):
             m = next((x for x in load() if x["id"] == mid), None)
             if m is None:
                 return self._err(404, "Partido no encontrado")
-            if m.get("status") != "ready" and not (m.get("status") == "error" and m.get("needs_calibration")):
-                return self._err(409, "El partido todavía se está procesando")
-            if puntos_marcados(m) < 4:
-                return self._err(400, "Hacen falta al menos 4 puntos marcados en total")
-            m = update(mid, status="processing", stage="calibrate", progress=0.0, calib_error=None)
-            jobs.put(("recalibrate", mid))
+            with ENCOLAR:                                  # comprobar, marcar y encolar de una vez (dos pestañas)
+                m = next((x for x in load() if x["id"] == mid), None)
+                if m.get("status") != "ready" and not (m.get("status") == "error" and m.get("needs_calibration")):
+                    return self._err(409, "El partido todavía se está procesando")
+                if puntos_marcados(m) < 4:
+                    return self._err(400, "Hacen falta al menos 4 puntos marcados en total")
+                m = update(mid, status="processing", stage="calibrate", progress=0.0, calib_error=None)
+                jobs.put(("recalibrate", mid))
             return self._json(m, 202)
         if parts == ["api", "paquete"]:
             length = int(self.headers.get("Content-Length", 0))
@@ -1681,8 +1728,13 @@ class Handler(SimpleHTTPRequestHandler):
                  status="queued", stage=None, progress=0.0)
         if len(nombres) > 1:
             m["parts"] = [dict(name=x[:120], half=2 if segunda and n >= segunda else 1) for n, x in enumerate(nombres, 1)]
-        with biblioteca.editar() as matches:
-            matches.append(m)
+        try:
+            with biblioteca.editar() as matches:
+                matches.append(m)
+        except Exception:                                  # sin partido en la biblioteca, el vídeo no se queda huérfano
+            for p in puestos:
+                p.unlink(missing_ok=True)
+            raise
         jobs.put(("analyze", mid))
         return self._json(m, 201)
 
@@ -1710,6 +1762,7 @@ class Handler(SimpleHTTPRequestHandler):
         shutil.rmtree(DATA / "escaneo" / mid, ignore_errors=True)
         shutil.rmtree(ROOT / "output" / mid, ignore_errors=True)
         shutil.rmtree(PREVIO / mid, ignore_errors=True)
+        shutil.rmtree(avance_de(mid), ignore_errors=True)
         dataset.remove_clip(mid)
         biblioteca.borrar_del_cuaderno(mid)
         return self._json({"deleted": mid})

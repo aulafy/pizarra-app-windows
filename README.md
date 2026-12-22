@@ -13,7 +13,7 @@
 >
 > Pizarra is provided “as is”, without warranty. See [LEGAL.md](LEGAL.md).
 
-**Windows preview 0.12.0-win.2** · [Download for Windows x64](https://github.com/aulafy/pizarra-app-windows/releases) · [What's new](CHANGELOG.md) · [Versioning](RELEASING.md) · [Pizarra for Mac](https://github.com/aulafy/pizarra-app-mac)
+**Windows preview 0.12.0-win.2** · [Download for Windows x64](https://github.com/aulafy/pizarra-app-windows/releases/latest/download/Pizarra-Windows-x64.zip) · [All versions](https://github.com/aulafy/pizarra-app-windows/releases) · [What's new](CHANGELOG.md) · [Versioning](RELEASING.md) · [Pizarra for Mac](https://github.com/aulafy/pizarra-app-mac)
 
 **Pizarra** analyses football match videos on your PC: it places players on the pitch, tracks the ball, measures
 possession, team shape and physical output, and prepares a PDF report for the coach.
@@ -29,7 +29,7 @@ Windows 10 or 11 x64, Microsoft Edge or Chrome, and several GB of free space plu
 
 ### Installation (3 steps, no technical knowledge needed)
 
-1. Download **Pizarra-Windows-x64.zip** from [Releases](https://github.com/aulafy/pizarra-app-windows/releases). Choose **Extract All** and pick a writable folder.
+1. Download **Pizarra-Windows-x64.zip** from the [latest version](https://github.com/aulafy/pizarra-app-windows/releases/latest). Choose **Extract All** and pick a writable folder.
 2. Open **Pizarra.exe**. The first launch installs Python and the analysis tools. Leave the console open while you work.
 3. Click **Download models** in Matches. Once setup finishes you can analyse videos offline.
 

@@ -118,7 +118,8 @@ jobs:
             echo "Tag $tag already exists. Bump VERSION first."
             exit 1
           fi
-          flags=()
-          if [[ "$PREVIEW" == true ]]; then flags+=(--prerelease); fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "Pizarra for Windows · $VERSION" \
-            --notes-file notes.md "${flags[@]}" Pizarra-Windows-x64.zip SHA256SUMS.txt
+          # Always the Latest one: a pre-release does not show on the repository page and /releases/latest skips it.
+          kind=""
+          if [[ "$PREVIEW" == true ]]; then kind=" (preview)"; fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Pizarra for Windows · $VERSION$kind" \
+            --notes-file notes.md --latest Pizarra-Windows-x64.zip SHA256SUMS.txt

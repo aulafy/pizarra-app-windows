@@ -1,5 +1,15 @@
 # What's new
 
+## 0.12.0-win.1
+
+- **Closer distances and speeds:** with a low camera, a slight wobble in the box of a far-away player was added up as metres run. Pizarra now takes into account how much a pixel is worth in each part of the pitch. In a test with real player paths from a professional match, seen through a simulated camera 3.6 m high, the excess distance fell from 19–48% to 2–10%, depending on the wobble. It has not been checked against GPS yet. For matches you already analysed, press **Update figures**.
+- **Calibrate by marking 2 or 3 frames:** if the camera pans and zooms from one spot, Pizarra recognises the background (trees, stands, houses) to know where it is looking, corrects lens curvature and works out the pitch size. In 10 minutes of an amateur match, marking 2 frames, the median error on a third one was 0.3 to 0.8 m, with single points several metres off on the far side.
+- **Zone control map (beta)** in the match and the report.
+- **Picks up where it left off** after a power cut, from the last save (every 5 minutes).
+- **Pitch warning:** the calibration score now also counts the circle and arcs, and subtracts lucky hits. Some matches rated good will now be doubtful or poor.
+
+Download Pizarra-Windows-x64.zip and extract it to a new folder. Back up your library first. Open Pizarra.exe and download the models. Without an NVIDIA card, analyse short clips only: on a 4-core test PC, each second of video took more than 5 minutes. GPU speed and a complete 90-minute match on a Windows 11 PC have not been verified yet.
+
 ## 0.11.0-win.4
 
 **Important fix.** In the previous 0.10 and 0.11 previews, distances, speeds and possession could come out empty or zero, because Pizarra analyses 1 of every 2 frames by default and counted the frames in between as missing. Matches you already analysed don't need to be redone: open them and press **Update figures**, which rebuilds them in minutes.

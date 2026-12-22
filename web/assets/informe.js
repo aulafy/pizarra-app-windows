@@ -110,6 +110,19 @@ function renderKpis() {
     <div class="vs">Rival: ${fmt(b, d)}${b != null && u ? ` ${u}` : ""}${a != null && nota(l) ? ` · ${nota(l)}` : ""}${b == null && a != null && vacio(l, op) ? ` (${(window.t || String)(vacio(l, op))})` : ""}</div></div>`).join("");
 }
 
+/** Mapa de dominio del partido y, si es largo, de 15 en 15 minutos. */
+function renderZonas(esp) {
+  const hay = !!esp?.zonas.some(Boolean);
+  $("zonasSheet").hidden = !hay;
+  if (!hay) return;
+  const fps = R.data.meta.fps;
+  pintarZonas($("zonasMapa"), esp.zonas, R.match, { papel: true, enlace: (f) => `partido.html?id=${encodeURIComponent(R.id)}&t=${Math.max(0, Math.floor(f / fps - 2))}` });
+  const ts = tramos15(R.n, fps).map((x) => ({ ...x, e: spaceRow(R.data, R.match, x.fa, x.fb) }));
+  $("zonasTramos").hidden = !ts.length;
+  $("zonasTramos").innerHTML = ts.map((x) => `<figure><figcaption>${x.txt}</figcaption>${x.e?.zonas.some(Boolean) ? "<div></div>" : `<p class="caption">Sin datos suficientes</p>`}</figure>`).join("");
+  ts.forEach((x, i) => { const el = $("zonasTramos").children[i].querySelector("div"); if (el) pintarZonas(el, x.e.zonas, R.match, { papel: true, mini: true }); });
+}
+
 function renderCompare() {
   const s = R.stats, A = T("A"), B = T("B");
   const rows = [
@@ -124,6 +137,7 @@ function renderCompare() {
   const esp = spaceRow(R.data, R.match, 0, R.n - 1);
   if (esp) rows.push(["Espacio", esp.A, esp.B, 0, " %", 1]);
   $("spaceNote").hidden = !esp; $("spaceNote").textContent = esp?.note || "";
+  renderZonas(esp);
   const TS = R.data.team_style || {}, RL = R.data.roles || {};
   const duda = teamsDoubtful(R.data.meta, R.match), estilo = styleShown(s.poss.share, duda);
   $("styleNote").hidden = !(TS.A && TS.B); $("styleNote").textContent = styleNote(s.poss.share, duda);

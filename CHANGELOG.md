@@ -1,5 +1,13 @@
 # What's new
 
+## 0.12.0-win.3
+
+- **Fewer false boxes:** boxes that are wide and low almost all the time are dropped: floodlights, fences and seated people (up to 2.4% of detections in one amateur match, without losing any of the 110 players checked). A player only seen lying on the ground, for a few frames, can be dropped too, and people standing by the touchline can still count as players.
+- **Cleaner passes and turnovers:** with the teams corrected in win.2, in 10 minutes of an amateur match the shirts agree with the pass or turnover in 18 of 24 plays; before, 12 of 22. It is a single match checked by eye, on a Mac with the same code: still beta.
+- **Easier to download:** the newest version now shows as Latest on GitHub, with a direct link in the README.
+
+Download Pizarra-Windows-x64.zip and extract it to a new folder. Back up your library first. Open Pizarra.exe and download the models. Without an NVIDIA card, analyse short clips only: on a 4-core test PC, each second of video took more than 5 minutes. GPU speed and a complete 90-minute match on a Windows 11 PC have not been verified yet.
+
 ## 0.12.0-win.2
 
 - **Every player on the right team:** Pizarra looks at each person's shirt every 0.4 s, recognises that the same shirt in sun and in shade belongs to one team, and cuts the track if it jumps to an opponent when players cross. On 1,167 hand-labelled crops from 9 videos, correct team went from 81.7% to 98.2%, and crops given to the opponent from 18.3% to 1.1%. Measured on a Mac with the same code. With near-identical kits (white against pale yellow) it still gets 5–9% wrong, and the app now tells you to review the teams. For matches you already analysed, press **Update figures**: it takes minutes and keeps your names and corrections.

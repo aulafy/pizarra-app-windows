@@ -1,5 +1,13 @@
 # What's new
 
+## 0.12.0-win.2
+
+- **Every player on the right team:** Pizarra looks at each person's shirt every 0.4 s, recognises that the same shirt in sun and in shade belongs to one team, and cuts the track if it jumps to an opponent when players cross. On 1,167 hand-labelled crops from 9 videos, correct team went from 81.7% to 98.2%, and crops given to the opponent from 18.3% to 1.1%. Measured on a Mac with the same code. With near-identical kits (white against pale yellow) it still gets 5–9% wrong. For matches you already analysed, press "Analyse again".
+- **Box entries counted once:** a rebound, or a second with the ball unclaimed, no longer counts as another entry. In three amateur test matches the total went from 54 to 45.
+- **Rating of calibrations with marked images:** no longer "doubtful" when your marks, the background and the lines agree.
+
+Download Pizarra-Windows-x64.zip and extract it to a new folder. Back up your library first. Open Pizarra.exe and download the models. Without an NVIDIA card, analyse short clips only: on a 4-core test PC, each second of video took more than 5 minutes. GPU speed and a complete 90-minute match on a Windows 11 PC have not been verified yet.
+
 ## 0.12.0-win.1
 
 - **Closer distances and speeds:** with a low camera, a slight wobble in the box of a far-away player was added up as metres run. Pizarra now takes into account how much a pixel is worth in each part of the pitch. In a test with real player paths from a professional match, seen through a simulated camera 3.6 m high, the excess distance fell from 19–48% to 2–10%, depending on the wobble. It has not been checked against GPS yet. For matches you already analysed, press **Update figures**.

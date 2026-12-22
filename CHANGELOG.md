@@ -2,7 +2,8 @@
 
 ## 0.12.0-win.2
 
-- **Every player on the right team:** Pizarra looks at each person's shirt every 0.4 s, recognises that the same shirt in sun and in shade belongs to one team, and cuts the track if it jumps to an opponent when players cross. On 1,167 hand-labelled crops from 9 videos, correct team went from 81.7% to 98.2%, and crops given to the opponent from 18.3% to 1.1%. Measured on a Mac with the same code. With near-identical kits (white against pale yellow) it still gets 5–9% wrong. For matches you already analysed, press "Analyse again".
+- **Every player on the right team:** Pizarra looks at each person's shirt every 0.4 s, recognises that the same shirt in sun and in shade belongs to one team, and cuts the track if it jumps to an opponent when players cross. On 1,167 hand-labelled crops from 9 videos, correct team went from 81.7% to 98.2%, and crops given to the opponent from 18.3% to 1.1%. Measured on a Mac with the same code. With near-identical kits (white against pale yellow) it still gets 5–9% wrong, and the app now tells you to review the teams. For matches you already analysed, press **Update figures**: it takes minutes and keeps your names and corrections.
+- **No repeated players:** sometimes the same person carried two boxes at once and counted twice in metres and in the number of players (0.7–1.4% of detections in four amateur matches).
 - **Box entries counted once:** a rebound, or a second with the ball unclaimed, no longer counts as another entry. In three amateur test matches the total went from 54 to 45.
 - **Rating of calibrations with marked images:** no longer "doubtful" when your marks, the background and the lines agree.
 

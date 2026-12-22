@@ -2,7 +2,7 @@
 
 ## 0.12.0-win.3
 
-- **No floodlights, fences or seated spectators:** boxes that are wide and low almost all the time no longer count as players (up to 2.4% of detections in one amateur match). A player who is only seen while lying on the ground, for a few frames, can be dropped too.
+- **Fewer false boxes:** boxes that are wide and low almost all the time are dropped: floodlights, fences and seated people (up to 2.4% of detections in one amateur match, without losing any of the 110 players checked). A player only seen lying on the ground, for a few frames, can be dropped too, and people standing by the touchline can still count as players.
 - **Cleaner passes and turnovers:** with the teams corrected in win.2, in 10 minutes of an amateur match the shirts agree with the pass or turnover in 18 of 24 plays; before, 12 of 22. It is a single match checked by eye, on a Mac with the same code: still beta.
 - **Easier to download:** the newest version now shows as Latest on GitHub, with a direct link in the README.
 

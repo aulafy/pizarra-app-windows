@@ -1,5 +1,13 @@
 # What's new
 
+## 0.11.0-win.4
+
+**Important fix.** In the previous 0.10 and 0.11 previews, distances, speeds and possession could come out empty or zero, because Pizarra analyses 1 of every 2 frames by default and counted the frames in between as missing. Matches you already analysed don't need to be redone: open them and press **Update figures**, which rebuilds them in minutes.
+
+- **Pass options (experimental):** in Review passes, a mini pitch shows the teammates available when the ball was released and the chance each pass had of arriving.
+
+Download Pizarra-Windows-x64.zip and extract it to a new folder. Back up your library first. Open Pizarra.exe and download the models. Without an NVIDIA card, analyse short clips only: on a 4-core test PC, each second of video took more than 5 minutes. GPU speed and a complete 90-minute match on a Windows 11 PC have not been verified yet.
+
 ## 0.11.0-win.3
 
 **Pizarra is under continuous development.** This unsigned preview helps you check whether a change worked.

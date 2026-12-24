@@ -446,6 +446,8 @@ window.PIZARRA_EN = {
 "Con lo justo para calibrar, siempre encaja: añade 1–2 puntos más para comprobar que es correcto.": "With just enough to calibrate, it always fits: add 1–2 more points to check it's correct.",
 "Ninguno. Hacen falta al menos 4 puntos en total, que no estén todos en la misma línea.": "None. At least 4 points in total are needed, not all on the same line.",
 "Primero elige en el plano qué punto o línea vas a marcar": "First choose on the plan which point or line you're going to mark",
+"1:1 (vista sin zoom)": "1:1 (no zoom)",
+"Rueda del ratón para acercar; arrastra la imagen para moverla": "Mouse wheel to zoom; drag the image to move it",
 "Puntos guardados": "Points saved",
 "Hacen falta al menos 4 puntos en total": "At least 4 points in total are needed",
 "Recalculando métricas": "Recalculating metrics",

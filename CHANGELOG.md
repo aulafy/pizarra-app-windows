@@ -1,5 +1,9 @@
 # What's new
 
+## Next version (not released yet)
+
+- **The ball is the one that moves:** the penalty spot, a mark on the grass or a spare ball by the touchline no longer count as the ball. In 6 amateur matches they were between 11 and 51% of the candidates. The ball is now located for less time than before, because part of it was false. In a match with a spare ball in view, 11 plays it used to hide showed up. For kicks from a standing ball, the last second is kept. Measured on a Mac with the same code. A ball from another game moving by the touchline, or a boot, can still be mistaken for it.
+
 ## 0.12.0-win.3
 
 - **Fewer false boxes:** boxes that are wide and low almost all the time are dropped: floodlights, fences and seated people (up to 2.4% of detections in one amateur match, without losing any of the 110 players checked). A player only seen lying on the ground, for a few frames, can be dropped too, and people standing by the touchline can still count as players.

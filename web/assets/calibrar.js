@@ -6,6 +6,7 @@ const C = {
   id: qs("id"), match: null, data: null, fps: 25, n: 0, w: 1920, h: 1080,
   frame: 0, anchors: new Map(),   // frame -> [{id, x, y}]
   landmarks: [], lines: [], byId: {}, selected: null, selPoint: null, drag: null, dirty: false,
+  view: { z: 1, ox: 0, oy: 0 },          // video view zoom: factor and screen-pixel offset
   guia: null, mask: null, maskKey: null, best: [],   // calibración guiada: cámara fija, capa de líneas, mejores fotogramas
 };
 const video = $("video"), overlay = $("overlay"), plan = $("plan");
@@ -86,7 +87,8 @@ let mira = null;                                          // dónde está la mir
 function drawOverlay() {
   const { ctx, w } = fitCanvas(overlay);
   ctx.clearRect(0, 0, overlay.width, overlay.height);
-  const s = w / C.w;
+  const s = (w / C.w) * C.view.z, pan = C.view.z !== 1 || C.view.ox !== 0 || C.view.oy !== 0;
+  if (pan) ctx.save(), ctx.translate(C.view.ox, C.view.oy);   // everything drawn under the same zoom/offset
   const H = juicioH(C.frame);
   if (H) {
     const Hpi = homInv(H);
@@ -111,6 +113,7 @@ function drawOverlay() {
     const x = mira[0] * s, y = mira[1] * s;
     for (const [c, g] of [["#0b0f0d", 4], ["#ffdc45", 2]]) { ctx.strokeStyle = c; ctx.lineWidth = g; ctx.beginPath(); ctx.moveTo(x - 16, y); ctx.lineTo(x - 4, y); ctx.moveTo(x + 4, y); ctx.lineTo(x + 16, y); ctx.moveTo(x, y - 16); ctx.lineTo(x, y - 4); ctx.moveTo(x, y + 4); ctx.lineTo(x, y + 16); ctx.stroke(); }
   }
+  if (pan) ctx.restore();
   $("hintPill").textContent = C.selected ? `Haz clic en la imagen: ${C.byId[C.selected].name}${C.byId[C.selected].line ? " (en cualquier sitio de la línea)" : ""}` : ptsOf(C.frame).length ? "Arrastra un punto para ajustarlo" : "Elige un punto o una línea en el plano →";
 }
 
@@ -201,7 +204,17 @@ function drawSide() {
   $("slider").value = C.frame;
 }
 
-function render() { drawOverlay(); drawPlan(); drawSide(); drawBest(); C.onRender?.(); }
+// Apply the same zoom/pan to the underlying video and background layers as a CSS transform so they stay aligned with the overlay drawing.
+function syncView() {
+  const tr = `translate(${C.view.ox}px, ${C.view.oy}px) scale(${C.view.z})`;
+  for (const el of [video, bgLayer, lineLayer]) {
+    if (!el) continue;
+    el.style.transformOrigin = "0 0";
+    el.style.transform = tr;
+  }
+}
+
+function render() { syncView(); drawOverlay(); drawPlan(); drawSide(); drawBest(); C.onRender?.(); }
 
 // ---------- calibración guiada: líneas detectadas e imán ----------
 const lineLayer = $("lineLayer"), bgLayer = $("bgLayer");
@@ -270,8 +283,21 @@ video.addEventListener("seeked", () => { render(); loadLines(); });
 // ---------- interacción ----------
 function imgCoords(e) {
   const r = overlay.getBoundingClientRect();
-  return [(e.clientX - r.left) * C.w / r.width, (e.clientY - r.top) * C.h / r.height];
+  // undo the view zoom/offset to convert from screen px to video px
+  return [(e.clientX - r.left - C.view.ox) / (r.width / C.w * C.view.z), (e.clientY - r.top - C.view.oy) / (r.height / C.h * C.view.z)];
 }
+// Mouse wheel: zoom around the pointer (what is under it stays under it), 1x–12x
+overlay.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const z0 = C.view.z, t = Math.exp(-e.deltaY * 0.002);
+  const z1 = Math.max(1, Math.min(12, z0 * t)), k = z1 / z0;
+  // what is under the pointer stays under it after zoom: ox' = cx·(1 − k) + ox·k (same for oy)
+  const cx = e.clientX - overlay.getBoundingClientRect().left, cy = e.clientY - overlay.getBoundingClientRect().top;
+  C.view.z = z1;
+  C.view.ox = cx * (1 - k) + C.view.ox * k;
+  C.view.oy = cy * (1 - k) + C.view.oy * k;
+  render();
+}, { passive: false });
 // con el teclado: en el plano las flechas eligen el punto; en el vídeo mueven la mira (o el punto ya elegido) e Intro marca
 plan.addEventListener("keydown", (e) => {
   const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -295,9 +321,14 @@ overlay.addEventListener("focus", () => render()); overlay.addEventListener("blu
 overlay.addEventListener("pointerdown", (e) => {
   const [x, y] = imgCoords(e);
   const pts = ptsOf(C.frame);
-  const near = pts.find((p) => Math.hypot(p.x - x, p.y - y) < 18 * C.w / overlay.getBoundingClientRect().width);
+  // grab radius is measured on screen: at higher zoom less video can fit in the same pixels
+  const near = pts.find((p) => Math.hypot(p.x - x, p.y - y) < 18 * C.w / overlay.getBoundingClientRect().width / C.view.z);
   if (near && !C.selected) { C.selPoint = near.id; C.drag = near; overlay.setPointerCapture(e.pointerId); render(); return; }
-  if (!C.selected) { toast("Primero elige en el plano qué punto o línea vas a marcar"); return; }
+  if (!C.selected) {   // nothing selected: drag pans the view; toast guides you to pick a point from the plan
+    if (C.view.z !== 1 || C.view.ox !== 0 || C.view.oy !== 0) C.pan = { x: e.clientX, y: e.clientY };
+    else toast("Primero elige en el plano qué punto o línea vas a marcar");
+    overlay.setPointerCapture(e.pointerId); return;
+  }
   marcar(...snap(x, y, e));
 });
 function marcar(sxp, syp) {
@@ -316,12 +347,19 @@ function marcar(sxp, syp) {
   render();
 }
 overlay.addEventListener("pointermove", (e) => {
+  if (C.pan) {   // pan the view: move offset in screen px and redraw
+    const dx = e.clientX - C.pan.x, dy = e.clientY - C.pan.y;
+    C.view.ox += dx; C.view.oy += dy; C.pan.x = e.clientX; C.pan.y = e.clientY;
+    syncView(); drawOverlay(); return;
+  }
   if (!C.drag) return;
   const [x, y] = imgCoords(e);
   C.drag.x = Math.round(x * 10) / 10; C.drag.y = Math.round(y * 10) / 10; C.dirty = true;
   drawOverlay();
 });
-overlay.addEventListener("pointerup", () => { if (C.drag) { C.drag = null; render(); } });
+overlay.addEventListener("pointerup", () => { if (C.drag || C.pan) { C.drag = null; C.pan = null; render(); } });
+// reset to the initial video view (1x, no offset)
+$("zoomReset").onclick = () => { C.view = { z: 1, ox: 0, oy: 0 }; render(); };
 
 plan.addEventListener("click", (e) => {
   const r = plan.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
